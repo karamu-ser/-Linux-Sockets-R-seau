@@ -27,7 +27,6 @@ Si vous cherchez l'implémentation backend réelle d'un serveur IRC en C++98 uti
 
 * **HTML5** : Structure sémantique des pages et des leçons.
 * **CSS3** : Mise en page, typographie et design responsive.
-* *(Optionnel)* **JavaScript** : Pour les interactions de l'interface (menus déroulants, calcul de la progression, etc.).
 
 ## 💻 Installation et Modification
 
