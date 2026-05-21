@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux Sockets & Réseau — Cours Complet C/C++</title>
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--bg4:#21262d;--border:#30363d;--border2:#3d444d;--text:#e6edf3;--text2:#8b949e;--text3:#6e7681;--green:#56d364;--green2:#2ea043;--green3:#1a3820;--blue:#79c0ff;--blue2:#1f6feb;--blue3:#0d1f38;--purple:#d2a8ff;--purple2:#8250df;--purple3:#271052;--orange:#ffa657;--red:#ffa198;--red2:#da3633;--red3:#3d0c07;--yellow:#e3b341;--teal:#39d0d8;--mono:'Cascadia Code','Fira Code','JetBrains Mono','Courier New',monospace;--sans:'Segoe UI',system-ui,-apple-system,sans-serif;--sw:275px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans)}
+#app{display:flex;height:100vh}
+#sidebar{width:var(--sw);min-width:var(--sw);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+#main{flex:1;overflow-y:auto}
+#content{max-width:880px;margin:0 auto;padding:36px 44px 80px}
+.sb-header{padding:18px 16px 12px;border-bottom:1px solid var(--border);background:var(--bg)}
+.sb-logo{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sb-icon{width:32px;height:32px;background:var(--green2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;font-family:var(--mono);flex-shrink:0}
+.sb-title{font-size:12px;font-weight:600;color:var(--text);line-height:1.3}
+.sb-sub{font-size:10px;color:var(--text3);margin-top:1px}
+.prog-label{font-size:10px;color:var(--text3);display:flex;justify-content:space-between;margin-bottom:4px}
+.prog-track{height:3px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--green2),var(--teal));transition:width .4s;width:0%}
+#nav{flex:1;overflow-y:auto;padding:6px 0 12px}
+#nav::-webkit-scrollbar{width:4px}
+#nav::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.ng-label{font-size:9px;font-weight:600;color:var(--text3);padding:10px 16px 3px;letter-spacing:1.2px;text-transform:uppercase}
+.ni{display:flex;align-items:center;gap:8px;padding:6px 16px;cursor:pointer;border-left:2px solid transparent;transition:all .15s}
+.ni:hover{background:var(--bg3)}
+.ni.active{background:var(--bg3);border-left-color:var(--green)}
+.ni.active .ni-num{color:var(--green)}
+.ni.active .ni-title{color:var(--text)}
+.ni.done .ni-dot{background:var(--green2)}
+.ni-num{font-size:10px;color:var(--text3);font-family:var(--mono);min-width:20px}
+.ni-title{font-size:11.5px;color:var(--text2);flex:1;line-height:1.3}
+.ni-dot{width:5px;height:5px;border-radius:50%;background:var(--border2);flex-shrink:0}
+.ch-eyebrow{font-size:11px;color:var(--green);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.ch-eyebrow::after{content:'';flex:1;height:1px;background:var(--border)}
+h1.cht{font-size:30px;font-weight:700;color:var(--text);line-height:1.2;margin-bottom:8px}
+.ch-desc{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:22px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px}
+.tag{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;border:1px solid}
+.tk{background:var(--blue3);color:var(--blue);border-color:var(--blue2)}
+.tp{background:var(--purple3);color:var(--purple);border-color:var(--purple2)}
+.tf{background:#2d1800;color:var(--orange);border-color:#6e3a00}
+.ts{background:var(--green3);color:var(--green);border-color:var(--green2)}
+.tw{background:var(--red3);color:var(--red);border-color:var(--red2)}
+.tb{background:var(--bg3);color:var(--text2);border-color:var(--border2)}
+.sec{margin-bottom:32px}
+.sec-title{font-size:17px;font-weight:600;color:var(--text);margin-bottom:12px;padding-bottom:7px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.sub-title{font-size:13px;font-weight:600;color:var(--blue);margin-bottom:9px;display:flex;align-items:center;gap:6px}
+.sub-title::before{content:'▸';color:var(--text3);font-size:9px}
+.prose{font-size:13.5px;color:var(--text2);line-height:1.85}
+.prose p{margin-bottom:10px}
+.prose strong{color:var(--text);font-weight:600}
+.prose code{font-family:var(--mono);font-size:12px;background:var(--bg4);border:1px solid var(--border);padding:1px 5px;border-radius:4px;color:var(--orange)}
+.prose em{color:var(--yellow);font-style:italic}
+.prose ul,.prose ol{padding-left:20px;margin-bottom:10px}
+.prose li{margin-bottom:5px}
+.cw{margin:14px 0;border-radius:10px;overflow:hidden;border:1px solid var(--border2)}
+.ch{background:var(--bg3);padding:7px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.cl{font-size:11px;color:var(--text3);font-family:var(--mono);display:flex;align-items:center;gap:5px}
+.cd{width:7px;height:7px;border-radius:50%}
+.cdr{background:#ff5f57}.cdy{background:#febc2e}.cdg{background:#28c840}
+.ccopy{font-size:10px;color:var(--text3);cursor:pointer;padding:2px 7px;border-radius:4px;border:1px solid var(--border);background:none;transition:all .15s;font-family:var(--sans)}
+.ccopy:hover{background:var(--bg4);color:var(--text)}
+.cb{background:#0d1117;padding:18px;overflow-x:auto}
+.cb pre{font-family:var(--mono);font-size:12.5px;line-height:1.7;white-space:pre;color:#e6edf3}
+.kw{color:#ff7b72;font-weight:500}.fn{color:#d2a8ff}.str{color:#a5d6ff}.cm{color:#8b949e;font-style:italic}.tp2{color:#ffa657}.num{color:#79c0ff}.mac{color:#56d364}.inc{color:#a5d6ff}
+.aw{background:#0a0f17;border:1px solid var(--border2);border-radius:10px;margin:14px 0;overflow:hidden}
+.ahdr{background:var(--bg3);padding:7px 14px;font-size:11px;color:var(--text3);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:5px}
+.ahdr span{color:var(--teal);font-weight:600}
+.ab2{padding:18px 22px;overflow-x:auto}
+.ab2 pre{font-family:var(--mono);font-size:11.5px;line-height:1.55;color:#a0c4e8;white-space:pre}
+.ah2{color:var(--green);font-weight:700}.ab3{color:var(--blue)}.ao{color:var(--orange)}.ar2{color:var(--red)}.ay{color:var(--yellow)}.ap{color:var(--purple)}.at{color:var(--teal)}
+.cal{display:flex;gap:12px;padding:14px 16px;border-radius:10px;margin:14px 0;border:1px solid}
+.cal-icon{font-size:17px;flex-shrink:0;line-height:1.5}
+.cal-b{flex:1}
+.cal-t{font-size:12.5px;font-weight:700;margin-bottom:5px}
+.cal-x{font-size:12.5px;line-height:1.7}
+.ci{background:var(--blue3);border-color:var(--blue2)}.ci .cal-t,.ci .cal-x{color:#b0d8ff}
+.cw2{background:#2d1800;border-color:#7a4000}.cw2 .cal-t{color:var(--orange)}.cw2 .cal-x{color:#d4a472}
+.ct{background:var(--green3);border-color:var(--green2)}.ct .cal-t{color:var(--green)}.ct .cal-x{color:#a0d8a8}
+.cd2{background:var(--red3);border-color:var(--red2)}.cd2 .cal-t,.cd2 .cal-x{color:#ffb8b4}
+.ck{background:var(--purple3);border-color:var(--purple2)}.ck .cal-t{color:var(--purple)}.ck .cal-x{color:#c4a8f0}
+.tw2{margin:14px 0;overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead{background:var(--bg3)}
+th{padding:9px 13px;text-align:left;color:var(--text2);font-weight:600;font-size:11px;border-bottom:1px solid var(--border)}
+td{padding:8px 13px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+.m{font-family:var(--mono);font-size:11.5px;color:var(--orange)}
+.g{color:var(--green);font-weight:600}.r{color:var(--red)}.bl{color:var(--blue)}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0}
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;transition:border-color .2s}
+.card:hover{border-color:var(--border2)}
+.card-icon{font-size:20px;margin-bottom:7px}
+.card-title{font-size:12.5px;font-weight:600;color:var(--text);margin-bottom:5px}
+.card-desc{font-size:11.5px;color:var(--text3);line-height:1.6}
+.sp{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
+.spl{padding:5px 13px;border-radius:20px;font-size:11.5px;font-family:var(--mono);font-weight:600;border:1px solid}
+.sl{background:var(--blue3);color:var(--blue);border-color:var(--blue2)}
+.se{background:var(--green3);color:var(--green);border-color:var(--green2)}
+.sw3{background:#2d2000;color:var(--yellow);border-color:#5e4300}
+.sc{background:var(--red3);color:var(--red);border-color:var(--red2)}
+.ss2{background:var(--purple3);color:var(--purple);border-color:var(--purple2)}
+.sn{background:var(--bg3);color:var(--text2);border-color:var(--border2)}
+.nf{display:flex;justify-content:space-between;align-items:center;margin-top:36px;padding-top:20px;border-top:1px solid var(--border)}
+.nb{display:flex;align-items:center;gap:7px;padding:9px 18px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text);cursor:pointer;font-size:12.5px;font-family:var(--sans);transition:all .15s}
+.nb:hover{border-color:var(--green);color:var(--green);background:var(--green3)}
+.nb.pri{background:var(--green2);border-color:var(--green2);color:#fff}
+.nb.pri:hover{background:#27a83a}
+.cn{font-size:10px;color:var(--text3);text-align:center}
+.qw{background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:22px;margin:18px 0}
+.qt{font-size:13px;font-weight:600;color:var(--yellow);margin-bottom:5px}
+.qq{font-size:13.5px;color:var(--text);margin-bottom:14px;line-height:1.6}
+.qos{display:flex;flex-direction:column;gap:7px}
+.qo{padding:9px 13px;border-radius:8px;border:1px solid var(--border);background:var(--bg4);color:var(--text2);cursor:pointer;font-size:12.5px;transition:all .15s;text-align:left;font-family:var(--sans)}
+.qo:hover{border-color:var(--blue2);color:var(--text)}
+.qo.ok{background:var(--green3);border-color:var(--green2);color:var(--green)}
+.qo.ko{background:var(--red3);border-color:var(--red2);color:var(--red)}
+.qf{margin-top:10px;padding:9px 13px;border-radius:8px;font-size:12.5px;display:none}
+.qf.show{display:block}
+.qf.ok{background:var(--green3);color:#a0d8a8;border:1px solid var(--green2)}
+.qf.ko{background:var(--red3);color:#ffb8b4;border:1px solid var(--red2)}
+#main::-webkit-scrollbar{width:6px}
+#main::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+@keyframes fs{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.ce{animation:fs .28s ease forwards}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="sidebar">
+  <div class="sb-header">
+    <div class="sb-logo">
+      <div class="sb-icon">Σ</div>
+      <div><div class="sb-title">Linux Sockets & Réseau</div><div class="sb-sub">Cours Complet C/C++ • Kernel</div></div>
+    </div>
+    <div class="prog-label"><span>Progression</span><span id="pp">0%</span></div>
+    <div class="prog-track"><div class="prog-bar" id="pb"></div></div>
+  </div>
+  <div id="nav"></div>
+</div>
+<div id="main"><div id="content"></div></div>
+</div>
+<script>
+const C=[
+{id:0,group:"Fondamentaux",title:"Introduction au Réseau",emoji:"🌐",desc:"Modèle OSI, pile TCP/IP Linux, encapsulation — comment les données voyagent d'une application à un câble.",tags:["tb","tb","ts"],tl:["Débutant","Théorie","Fondements"],content:`
+<div class="sec"><div class="sec-title">📡 Qu'est-ce qu'un réseau ?</div>
+<div class="prose"><p>Un réseau informatique est un ensemble de machines <strong>interconnectées</strong> capables d'échanger des données selon des <strong>protocoles</strong> — des règles précises définissant le format, la séquence et la gestion des messages.</p><p>Pense à un réseau comme un <em>système postal ultra-rapide</em> : chaque machine a une adresse unique, les données sont découpées en petites "enveloppes" (paquets), et des routeurs jouent le rôle de bureaux de tri intelligents.</p></div>
+<div class="cg"><div class="card"><div class="card-icon">🖥️</div><div class="card-title">LAN</div><div class="card-desc">Local Area Network — réseau local. Vitesse: 1–100 Gbps. Latence: &lt;1ms.</div></div><div class="card"><div class="card-icon">🌍</div><div class="card-title">WAN</div><div class="card-desc">Wide Area Network — Internet. Latence: 10–200ms selon distance.</div></div><div class="card"><div class="card-icon">🔀</div><div class="card-title">Routeur</div><div class="card-desc">Achemine les paquets entre réseaux. Table de routage. Couche 3.</div></div><div class="card"><div class="card-icon">🔌</div><div class="card-title">Switch</div><div class="card-desc">Connecte machines sur un LAN selon les adresses MAC. Couche 2.</div></div></div></div>
+<div class="sec"><div class="sec-title">🏗️ Le Modèle OSI — 7 Couches</div>
+<div class="prose"><p>Le modèle OSI (<strong>Open Systems Interconnection</strong>) découpe la communication réseau en 7 couches abstraites. Chaque couche a un rôle précis et communique uniquement avec ses voisines directes. Lors de l'envoi, chaque couche ajoute son en-tête (<em>encapsulation</em>). À la réception, chaque couche retire le sien (<em>désencapsulation</em>).</p></div>
+<div class="aw"><div class="ahdr">📊 <span>Modèle OSI — Encapsulation des données</span></div><div class="ab2"><pre>
+<span class="ah2">ÉMISSION (Envoi)</span>                          <span class="ah2">RÉCEPTION</span>
+┌────────────────────────────────────┐    ┌────────────────────────────────────┐
+│ 7 ▸ APPLICATION  HTTP,SSH,DNS      │    │ 7 ▸ APPLICATION  HTTP,SSH,DNS      │
+│     Data: [payload]                │    │     Data: [payload]  ← extrait     │
+├────────────────────────────────────┤    ├────────────────────────────────────┤
+│ 6 ▸ PRÉSENTATION TLS, encodage     │    │ 6 ▸ PRÉSENTATION retire hdr        │
+├────────────────────────────────────┤    ├────────────────────────────────────┤
+│ 5 ▸ SESSION      gestion tokens    │    │ 5 ▸ SESSION      retire hdr        │
+├────────────────────────────────────┤    ├────────────────────────────────────┤
+│ 4 ▸ TRANSPORT    TCP/UDP ◄━ SOCKETS│    │ 4 ▸ TRANSPORT    TCP/UDP           │
+│     Segment: [TCP hdr][data]       │    │     Retire l'en-tête TCP           │
+├────────────────────────────────────┤    ├────────────────────────────────────┤
+│ 3 ▸ RÉSEAU       IP, ICMP          │    │ 3 ▸ RÉSEAU       retire IP hdr     │
+│     Paquet: [IP hdr][segment]      │    │                                    │
+├────────────────────────────────────┤    ├────────────────────────────────────┤
+│ 2 ▸ LIAISON      Ethernet, MAC     │    │ 2 ▸ LIAISON      retire ETH frame  │
+│     Frame: [ETH hdr][paquet][FCS]  │    │                                    │
+├────────────────────────────────────┤    ├────────────────────────────────────┤
+│ 1 ▸ PHYSIQUE     bits, signaux     │════│ 1 ▸ PHYSIQUE     bits reçus        │
+└────────────────────────────────────┘câbl└────────────────────────────────────┘
+         Encapsulation ↓                          Désencapsulation ↑</pre></div></div>
+<div class="cal ci"><div class="cal-icon">💡</div><div class="cal-b"><div class="cal-t">Point clé — Les sockets vivent en couche 4</div><div class="cal-x">Quand tu appelles <code>send()</code> en C++, tu travailles en couche 4 (Transport). Le kernel Linux descend <strong>automatiquement</strong> jusqu'à la couche 1 (physique). Tu n'as jamais à gérer IP, Ethernet ou les bits manuellement.</div></div></div></div>
+<div class="sec"><div class="sec-title">🐧 La Pile TCP/IP dans le Kernel Linux</div>
+<div class="aw"><div class="ahdr">🐧 <span>Trajet d'un paquet dans le Kernel Linux</span></div><div class="ab2"><pre>
+<span class="ah2">USER SPACE</span>                   │  <span class="ah2">KERNEL SPACE</span>
+─────────────────────────────│─────────────────────────────────────────────
+Ton programme C++             │
+┌──────────────────┐          │
+│  send(fd, buf)   │          │
+└────────┬─────────┘          │
+         │ syscall            │
+         ▼                    │
+─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─│─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─
+                              │  ┌──────────────────────────────────────┐
+                              │  │  SOCKET LAYER (VFS)                  │
+                              │  │  sock_sendmsg() → copie user→kernel  │
+                              │  └─────────────────┬────────────────────┘
+                              │                    ▼
+                              │  ┌──────────────────────────────────────┐
+                              │  │  TCP LAYER                           │
+                              │  │  tcp_sendmsg() → segmentation        │
+                              │  │  Numéros de séquence, ACK, retrans   │
+                              │  │  Contrôle de congestion (CUBIC/BBR)  │
+                              │  └─────────────────┬────────────────────┘
+                              │                    ▼
+                              │  ┌──────────────────────────────────────┐
+                              │  │  IP LAYER                            │
+                              │  │  ip_output() → ajout en-tête IP      │
+                              │  │  Routage, TTL, fragmentation         │
+                              │  └─────────────────┬────────────────────┘
+                              │                    ▼
+                              │  ┌──────────────────────────────────────┐
+                              │  │  NIC DRIVER (sk_buff TX queue)       │
+                              │  │  DMA → transfert direct mémoire      │
+                              │  └─────────────────┬────────────────────┘
+                              │                    ▼
+                              │            [CARTE RÉSEAU] ──► câble</pre></div></div>
+<div class="cal ck"><div class="cal-icon">⚛️</div><div class="cal-b"><div class="cal-t">Kernel Internals — sk_buff</div><div class="cal-x">Le kernel représente chaque paquet comme une structure <code>sk_buff</code>. Elle contient des pointeurs vers les données et les en-têtes de chaque couche. Chaque couche <strong>n'ajoute pas de copie</strong> — elle ajuste juste les pointeurs. C'est une optimisation critique pour la performance : <code>skb_push()</code> recule le pointeur <code>data</code>, <code>skb_pull()</code> l'avance.</div></div></div></div>
+<div class="sec"><div class="sec-title">🧠 Concepts Réseau Fondamentaux</div>
+<div class="tw2"><table><thead><tr><th>Concept</th><th>Définition</th><th>Exemple</th></tr></thead><tbody>
+<tr><td class="m">IP Address</td><td>Identifiant unique d'une machine sur un réseau</td><td class="m">192.168.1.42</td></tr>
+<tr><td class="m">MAC Address</td><td>Adresse physique de la carte réseau (couche 2, portée locale)</td><td class="m">AA:BB:CC:DD:EE:FF</td></tr>
+<tr><td class="m">Port</td><td>Identifiant d'un service sur une machine (0–65535)</td><td class="m">80, 443, 8080</td></tr>
+<tr><td class="m">DNS</td><td>Résout les noms de domaine en adresses IP via UDP/53</td><td>google.com → 142.250.x.x</td></tr>
+<tr><td class="m">NAT</td><td>Traduit IP privées ↔ IP publique au niveau du routeur</td><td>192.168.x.x → 87.12.34.56</td></tr>
+<tr><td class="m">MTU</td><td>Maximum Transmission Unit — taille max d'un paquet Ethernet</td><td>1500 octets</td></tr>
+<tr><td class="m">TTL</td><td>Time To Live — décrémenté par chaque routeur (évite les boucles)</td><td>64 (Linux défaut)</td></tr>
+</tbody></table></div></div>
+<div class="qw"><div class="qt">🧪 Quiz — Chapitre 1</div><div class="qq">Dans le modèle OSI, à quelle couche travaillent les sockets Linux (TCP/UDP) ?</div><div class="qos"><button class="qo" onclick="quiz(this,false)">Couche 3 — Réseau (IP)</button><button class="qo" onclick="quiz(this,true)">Couche 4 — Transport (TCP/UDP)</button><button class="qo" onclick="quiz(this,false)">Couche 7 — Application (HTTP)</button><button class="qo" onclick="quiz(this,false)">Couche 2 — Liaison (Ethernet)</button></div><div class="qf" id="qf0"></div></div>`},
+
+{id:1,group:"Fondamentaux",title:"Ports, Adresses & Endianness",emoji:"📍",desc:"IPv4, IPv6, ports, sockaddr_in, network byte order — les briques essentielles de l'adressage réseau.",tags:["tb","tk","ts"],tl:["Adressage","sockaddr","htons/ntohl"],content:`
+<div class="sec"><div class="sec-title">🌐 IPv4 — Structure d'une Adresse</div>
+<div class="aw"><div class="ahdr">📊 <span>Anatomie d'une adresse IPv4</span></div><div class="ab2"><pre>
+<span class="ah2">IPv4 — 32 bits (4 octets)</span>
+Notation décimale :   <span class="ao">192  .  168  .   1   .   1</span>
+En binaire :     <span class="ab3">11000000.10101000.00000001.00000001</span>
+En hexa :                       <span class="ap">0xC0  A8  01  01</span>
+
+Plages spéciales :
+  <span class="ah2">127.0.0.0/8</span>     → Loopback (127.0.0.1 = "soi-même")
+  <span class="ah2">192.168.0.0/16</span>  → Réseau privé (maison/bureau)
+  <span class="ah2">10.0.0.0/8</span>      → Réseau privé (entreprise)
+  <span class="ah2">172.16.0.0/12</span>   → Réseau privé (Docker, VMs)
+  <span class="ah2">0.0.0.0</span>         → INADDR_ANY : toutes les interfaces
+  <span class="ah2">255.255.255.255</span> → Broadcast
+
+Notation CIDR : 192.168.1.0/<span class="ao">24</span>
+                               ▲
+             24 bits = réseau, 8 bits = hôtes → 254 hôtes max</pre></div></div></div>
+<div class="sec"><div class="sec-title">⚠️ Endianness — Le Problème du Byte Order</div>
+<div class="prose"><p>C'est un des concepts les plus critiques en programmation réseau. Les processeurs n'ordonnent pas les octets de la même façon. Intel/AMD (x86/x64) utilisent le <strong>little-endian</strong>, mais le réseau impose le <strong>big-endian</strong> (network byte order).</p></div>
+<div class="aw"><div class="ahdr">🔄 <span>Little-Endian vs Big-Endian</span></div><div class="ab2"><pre>
+Valeur 16 bits : <span class="ao">0x1234</span>  (le port 4660 en décimal)
+
+<span class="ar2">Little-Endian (x86/x64 — Intel/AMD) :</span>
+Adresse mémoire :  [0x00]  [0x01]
+Contenu :          [ 34 ]  [ 12 ]  ← octet FAIBLE d'abord
+
+<span class="ah2">Big-Endian (Network Byte Order) :</span>
+Adresse mémoire :  [0x00]  [0x01]
+Contenu :          [ 12 ]  [ 34 ]  ← octet FORT d'abord
+
+<span class="ay">⚡ PROBLÈME CONCRET :</span>
+Port 80 = 0x0050
+Sur x86 sans conversion : 0x5000 = port <span class="ar2">20480</span>  ← ton serveur ne répond à rien !
+
+<span class="ah2">RÈGLE : TOUJOURS convertir avec htons() et htonl()</span></pre></div></div>
+<div class="cw"><div class="ch"><div class="cl"><span class="cd cdr"></span><span class="cd cdy"></span><span class="cd cdg"></span> C — Fonctions de conversion byte order</div><button class="ccopy" onclick="cc(this)">Copier</button></div><div class="cb"><pre><span class="inc">#include &lt;arpa/inet.h&gt;</span>   <span class="cm">// htons, htonl, ntohs, ntohl, inet_pton, inet_ntop</span>
+
+<span class="cm">// ── Host ↔ Network Byte Order ───────────────────────────────────────</span>
+<span class="tp2">uint16_t</span> <span class="fn">htons</span>(<span class="tp2">uint16_t</span> h);  <span class="cm">// Host→Network Short (16 bits) ← PORTS</span>
+<span class="tp2">uint16_t</span> <span class="fn">ntohs</span>(<span class="tp2">uint16_t</span> n);  <span class="cm">// Network→Host Short</span>
+<span class="tp2">uint32_t</span> <span class="fn">htonl</span>(<span class="tp2">uint32_t</span> h);  <span class="cm">// Host→Network Long (32 bits)  ← IPs</span>
+<span class="tp2">uint32_t</span> <span class="fn">ntohl</span>(<span class="tp2">uint32_t</span> n);  <span class="cm">// Network→Host Long</span>
+
+<span class="cm">// ── IP string ↔ binaire ─────────────────────────────────────────────</span>
+<span class="cm">// inet_pton : "192.168.1.1" → binaire network (Presentation→Network)</span>
+<span class="tp2">int</span> <span class="fn">inet_pton</span>(<span class="tp2">int</span> af, <span class="kw">const</span> <span class="tp2">char</span>* src, <span class="tp2">void</span>* dst);
+<span class="cm">// Retour : 1 succès, 0 format invalide, -1 famille invalide</span>
+
+<span class="cm">// inet_ntop : binaire → "192.168.1.1" (Network→Presentation)</span>
+<span class="kw">const</span> <span class="tp2">char</span>* <span class="fn">inet_ntop</span>(<span class="tp2">int</span> af, <span class="kw">const</span> <span class="tp2">void</span>* src, <span class="tp2">char</span>* dst, <span class="tp2">socklen_t</span> sz);
+
+<span class="cm">// ── Exemples ────────────────────────────────────────────────────────</span>
+<span class="tp2">uint16_t</span> port_net = <span class="fn">htons</span>(<span class="num">8080</span>);  <span class="cm">// → 0x901F stocké en mémoire x86</span>
+
+<span class="kw">struct</span> in_addr ip;
+<span class="fn">inet_pton</span>(AF_INET, <span class="str">"127.0.0.1"</span>, &ip);  <span class="cm">// → 0x7F000001 big-endian</span>
+
+<span class="tp2">char</span> buf[INET_ADDRSTRLEN];  <span class="cm">// INET_ADDRSTRLEN = 16 chars</span>
+<span class="fn">inet_ntop</span>(AF_INET, &ip, buf, <span class="kw">sizeof</span>(buf));  <span class="cm">// → "127.0.0.1"</span></pre></div></div></div>
+<div class="sec"><div class="sec-title">🏠 Structures d'Adresses — sockaddr</div>
+<div class="prose"><p>Linux utilise une structure générique <code>sockaddr</code> pour tous les types de sockets. C'est du <em>polymorphisme en C</em> — on caste vers la structure spécifique selon la famille d'adresse. Tous les syscalls réseau acceptent <code>struct sockaddr*</code>.</p></div>
+<div class="cw"><div class="ch"><div class="cl"><span class="cd cdr"></span><span class="cd cdy"></span><span class="cd cdg"></span> C — Structures sockaddr complètes</div><button class="ccopy" onclick="cc(this)">Copier</button></div><div class="cb"><pre><span class="cm">/* ── Structure générique (paramètre des syscalls) ───────────────── */</span>
+<span class="kw">struct</span> sockaddr {
+    <span class="tp2">sa_family_t</span> sa_family;   <span class="cm">// AF_INET, AF_INET6, AF_UNIX</span>
+    <span class="tp2">char</span>        sa_data[<span class="num">14</span>]; <span class="cm">// adresse (opaque)</span>
+};
+
+<span class="cm">/* ── IPv4 ─────────────────────────────────────────────────────── */</span>
+<span class="kw">struct</span> sockaddr_in {
+    <span class="tp2">sa_family_t</span>    sin_family;   <span class="cm">// AF_INET (obligatoire)</span>
+    <span class="tp2">in_port_t</span>      sin_port;     <span class="cm">// port ← TOUJOURS htons() !</span>
+    <span class="kw">struct</span> in_addr sin_addr;     <span class="cm">// IP 32 bits</span>
+    <span class="tp2">char</span>           sin_zero[<span class="num">8</span>]; <span class="cm">// padding — mettre à 0 !</span>
+};
+
+<span class="cm">/* ── IPv6 ─────────────────────────────────────────────────────── */</span>
+<span class="kw">struct</span> sockaddr_in6 {
+    <span class="tp2">sa_family_t</span>     sin6_family;   <span class="cm">// AF_INET6</span>
+    <span class="tp2">in_port_t</span>       sin6_port;     <span class="cm">// port (network byte order)</span>
+    <span class="tp2">uint32_t</span>        sin6_flowinfo;
+    <span class="kw">struct</span> in6_addr sin6_addr;     <span class="cm">// 128 bits</span>
+    <span class="tp2">uint32_t</span>        sin6_scope_id;
+};
+
+<span class="cm">/* ── Unix domain (IPC locale, ultra-rapide) ─────────────────── */</span>
+<span class="kw">struct</span> sockaddr_un {
+    <span class="tp2">sa_family_t</span> sun_family;    <span class="cm">// AF_UNIX</span>
+    <span class="tp2">char</span>        sun_path[<span class="num">108</span>]; <span class="cm">// chemin : "/tmp/mon.sock"</span>
+};
+
+<span class="cm">/* ── Remplissage typique serveur IPv4 ────────────────────────── */</span>
+<span class="kw">struct</span> sockaddr_in addr{};
+addr.sin_family      = AF_INET;
+addr.sin_port        = <span class="fn">htons</span>(<span class="num">8080</span>);   <span class="cm">// ← JAMAIS oublier htons !</span>
+addr.sin_addr.s_addr = INADDR_ANY;      <span class="cm">// 0.0.0.0 toutes interfaces</span>
+
+<span class="cm">// Ou IP spécifique :</span>
+<span class="fn">inet_pton</span>(AF_INET, <span class="str">"192.168.1.1"</span>, &addr.sin_addr);
+
+<span class="cm">// Lors des syscalls → cast obligatoire :</span>
+<span class="fn">bind</span>(fd, (<span class="kw">struct</span> sockaddr*)&addr, <span class="kw">sizeof</span>(addr));</pre></div></div>
+<div class="cal cw2"><div class="cal-icon">⚠️</div><div class="cal-b"><div class="cal-t">Erreur fréquente — Oublier htons()</div><div class="cal-x">Si tu écris <code>addr.sin_port = 8080;</code> sans <code>htons()</code>, le port sera 0x901F en mémoire mais le réseau lira 0x1F90 = 8080... attends, ça marche ? NON — sur une architecture différente ou avec des traces réseau, tu verras le bug. <strong>Toujours utiliser htons()</strong>, même si ça semble marcher.</div></div></div></div>
+<div class="sec"><div class="sec-title">🚪 Ports — Classification</div>
+<div class="tw2"><table><thead><tr><th>Plage</th><th>Nom</th><th>Usage</th><th>Exemples</th></tr></thead><tbody>
+<tr><td class="m">0–1023</td><td class="g">Well-Known</td><td>Système (root requis sous Linux)</td><td class="m">22(SSH) 80(HTTP) 443(HTTPS) 25(SMTP)</td></tr>
+<tr><td class="m">1024–49151</td><td class="bl">Registered</td><td>Applications. Pas root requis.</td><td class="m">3306(MySQL) 5432(PG) 6379(Redis)</td></tr>
+<tr><td class="m">49152–65535</td><td>Éphémères</td><td>Alloués auto par kernel (clients)</td><td>Source port des connexions sortantes</td></tr>
+</tbody></table></div>
+<div class="cal ct"><div class="cal-icon">💡</div><div class="cal-b"><div class="cal-t">Ports éphémères sous Linux</div><div class="cal-x">Quand ton client fait <code>connect()</code>, le kernel attribue un port source automatiquement dans la plage éphémère. Voir la plage : <code>cat /proc/sys/net/ipv4/ip_local_port_range</code>. Typiquement 32768–60999. Une connexion TCP est identifiée par le quadruplet (IP src, port src, IP dst, port dst).</div></div></div></div>
+<div class="qw"><div class="qt">🧪 Quiz — Chapitre 2</div><div class="qq">Que se passe-t-il si tu écris <code>addr.sin_port = 8080</code> sans <code>htons()</code> sur une machine x86 ?</div><div class="qos"><button class="qo" onclick="quiz(this,false)">Le serveur écoute sur le port 8080 quand même</button><button class="qo" onclick="quiz(this,true)">Les octets sont inversés — le réseau voit un port incorrect (0x901F vu comme 0x1F90)</button><button class="qo" onclick="quiz(this,false)">Le programme plante avec EINVAL</button><button class="qo" onclick="quiz(this,false)">Le kernel corrige automatiquement</button></div><div class="qf" id="qf1"></div></div>`},
+
+{id:2,group:"Fondamentaux",title:"Introduction aux Sockets",emoji:"🔌",desc:"File descriptors, user space vs kernel space, struct sock, buffers kernel — l'anatomie interne d'une socket.",tags:["tk","ts","tb"],tl:["File Descriptor","Kernel Space","VFS"],content:`
+<div class="sec"><div class="sec-title">🔌 Qu'est-ce qu'une Socket ?</div>
+<div class="prose"><p>Une socket est un <strong>point de communication bidirectionnel</strong> entre deux processus, sur la même machine ou à travers un réseau. C'est l'abstraction fondamentale de la communication réseau sous Unix/Linux.</p><p>La philosophie Unix est <em>"Tout est fichier"</em>. Une socket est donc <strong>représentée comme un fichier</strong> — elle a un file descriptor (entier), et tu peux faire <code>read()</code>, <code>write()</code>, <code>close()</code> dessus, exactement comme un fichier normal.</p></div>
+<div class="aw"><div class="ahdr">🐧 <span>Anatomie d'une Socket dans le Kernel Linux</span></div><div class="ab2"><pre>
+<span class="ah2">USER SPACE</span>
+  Processus A (serveur)              Processus B (client)
+  ┌──────────────────────┐           ┌──────────────────────┐
+  │  int server_fd = 3   │           │  int client_fd = 5   │
+  └──────────┬───────────┘           └──────────┬───────────┘
+             │ syscall                           │ syscall
+─────────────────────────────────────────────────────────────
+<span class="ah2">KERNEL SPACE</span>
+
+  Table des fd (proc A)             Table des fd (proc B)
+  ┌──────┬─────────────┐            ┌──────┬─────────────┐
+  │  fd  │  *file      │            │  fd  │  *file      │
+  │   0  │ stdin       │            │   5  │ struct file │──┐
+  │   1  │ stdout      │            └──────┴─────────────┘  │
+  │   3  │ struct file │──┐                                  │
+  └──────┴─────────────┘  │         struct file (VFS)       │
+                          └────────►┌────────────────────┐◄─┘
+                                    │ f_op: socket_ops   │
+                                    │ private_data: *sock│
+                                    └─────────┬──────────┘
+                                              │
+                                    struct socket (kernel)
+                                    ┌─────────────────────┐
+                                    │ type: SOCK_STREAM    │
+                                    │ state: SS_CONNECTED  │
+                                    │ *sk → struct sock    │
+                                    └─────────┬───────────┘
+                                              │
+                                    <span class="ah2">struct sock</span> — état TCP réel
+                                    ┌──────────────────────────────────────┐
+                                    │ sk_rcvbuf: buf réception (87380 B)   │
+                                    │ sk_sndbuf: buf envoi   (131072 B)    │
+                                    │ sk_state: TCP_ESTABLISHED            │
+                                    │ inet_daddr: IP destination (32 bits) │
+                                    │ inet_dport: port destination         │
+                                    │ sk_receive_queue: liste sk_buff      │
+                                    │ sk_write_queue:   liste sk_buff      │
+                                    └──────────────────────────────────────┘</pre></div></div>
+<div class="cal ck"><div class="cal-icon">⚛️</div><div class="cal-b"><div class="cal-t">Kernel Internals — La chaîne de 4 structures</div><div class="cal-x"><strong>4 niveaux</strong> dans le kernel pour une socket : (1) <code>fd</code> entier dans la table du processus → (2) <code>struct file</code> du VFS → (3) <code>struct socket</code> abstraction générique → (4) <code>struct sock</code> état TCP/UDP réel. Cette indirection permet au même code VFS de gérer TCP, UDP, Unix sockets, etc.</div></div></div></div>
+<div class="sec"><div class="sec-title">📁 File Descriptors — "Tout est fichier"</div>
+<div class="cw"><div class="ch"><div class="cl"><span class="cd cdr"></span><span class="cd cdy"></span><span class="cd cdg"></span> C++ — File descriptors et sockets</div><button class="ccopy" onclick="cc(this)">Copier</button></div><div class="cb"><pre><span class="cm">/* Tout processus Linux démarre avec 3 fd :</span>
+<span class="cm">   0 → stdin   1 → stdout   2 → stderr</span>
+<span class="cm">   Les sockets obtiennent le prochain fd disponible : 3, 4, 5... */</span>
+
+<span class="tp2">int</span> sockfd = <span class="fn">socket</span>(AF_INET, SOCK_STREAM, <span class="num">0</span>);
+<span class="cm">// sockfd = 3 (premier fd libre, typiquement)</span>
+<span class="cm">// Retour -1 si erreur (errno défini : EMFILE, ENOMEM, etc.)</span>
+
+<span class="cm">// Voir les fd ouverts par un processus :</span>
+<span class="cm">// $ ls -la /proc/$(pidof mon_prog)/fd/</span>
+<span class="cm">// lrwxrwxrwx  3 -> socket:[12345678]</span>
+<span class="cm">//                           ▲ inode de la socket dans le kernel</span>
+
+<span class="cm">// $ cat /proc/net/tcp → liste toutes les sockets TCP actives</span>
+<span class="cm">// $ ulimit -n         → nombre max de fd (souvent 1024 ou 65536)</span>
+
+<span class="cm">// RAII — toujours fermer dans un destructeur !</span>
+<span class="kw">class</span> Socket {
+    <span class="tp2">int</span> fd_;
+<span class="kw">public</span>:
+    <span class="fn">Socket</span>(<span class="tp2">int</span> domain, <span class="tp2">int</span> type)
+      : fd_(<span class="fn">socket</span>(domain, type, <span class="num">0</span>)) {
+        <span class="kw">if</span> (fd_ < <span class="num">0</span>) <span class="kw">throw</span> std::runtime_error(<span class="fn">strerror</span>(errno));
+    }
+    ~<span class="fn">Socket</span>() { <span class="kw">if</span> (fd_ >= <span class="num">0</span>) <span class="fn">close</span>(fd_); }
+    <span class="tp2">int</span> <span class="fn">fd</span>() <span class="kw">const</span> { <span class="kw">return</span> fd_; }
+    <span class="cm">// Non-copyable</span>
+    <span class="fn">Socket</span>(<span class="kw">const</span> Socket&) = <span class="kw">delete</span>;
+    Socket& operator=(<span class="kw">const</span> Socket&) = <span class="kw">delete</span>;
+};</pre></div></div></div>
+<div class="sec"><div class="sec-title">📦 Kernel Buffers — Le Cœur du Système</div>
+<div class="aw"><div class="ahdr">💾 <span>Buffers Kernel — Cycle de vie des données</span></div><div class="ab2"><pre>
+<span class="ah2">ENVOI : send(fd, "Hello", 5, 0)</span>
+  1. copy_from_user()  ← seule copie USER→KERNEL obligatoire
+  ┌────────────────────────────────────────────────────────┐
+  │  SK_SNDBUF (send buffer kernel) — défaut ~131072 bytes │
+  │  ████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
+  │  ↑ données en attente → TCP les enverra selon cwnd     │
+  └──────────────────────────────────┬─────────────────────┘
+  2. TCP segmente, numéros de séquence, en-têtes TCP+IP
+  3. sk_buff → NIC TX Ring → DMA → câble
+  <span class="ay">send() RETOURNE avant que les données soient sur le câble !</span>
+
+<span class="ah2">RÉCEPTION : recv(fd, buf, 1024, 0)</span>
+  câble → NIC IRQ → DMA → sk_buff
+  ┌────────────────────────────────────────────────────────┐
+  │  SK_RCVBUF (recv buffer kernel) — défaut ~87380 bytes  │
+  │  ████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  │
+  │  ↑ données TCP reçues, en attente de recv()            │
+  └──────────────────────────────────┬─────────────────────┘
+  copy_to_user() → ton buffer
+  recv() BLOQUE si buffer vide (mode bloquant)</pre></div></div>
+<div class="cal cd2"><div class="cal-icon">🚨</div><div class="cal-b"><div class="cal-t">Attention critique — send() peut envoyer MOINS que demandé</div><div class="cal-x">Si le send buffer est presque plein, <code>send()</code> copie ce qui reste et retourne la quantité copiée. Tu dois <strong>toujours boucler</strong> dans une fonction <code>send_all()</code> pour envoyer exactement N octets. Ne jamais supposer que <code>send(fd, buf, n)</code> envoie exactement <code>n</code> octets.</div></div></div></div>
+<div class="sec"><div class="sec-title">🧠 Types de Sockets</div>
+<div class="tw2"><table><thead><tr><th>Type</th><th>Constante</th><th>Proto</th><th>Usage</th></tr></thead><tbody>
+<tr><td>Stream</td><td class="m">SOCK_STREAM</td><td class="g">TCP</td><td>Connexion fiable, ordonnée. HTTP, SSH, ft_irc.</td></tr>
+<tr><td>Datagram</td><td class="m">SOCK_DGRAM</td><td class="bl">UDP</td><td>Sans connexion, rapide. DNS, jeux, VoIP.</td></tr>
+<tr><td>Raw</td><td class="m">SOCK_RAW</td><td>IP brut</td><td>Ping (ICMP), tcpdump. Root requis.</td></tr>
+</tbody></table></div></div>`},
+
+{id:3,group:"Syscalls Réseau",title:"socket() bind() listen() accept()",emoji:"⚡",desc:"Les 4 syscalls fondamentaux du serveur TCP — avec internals kernel, structures internes et erreurs.",tags:["tk","ts","tp"],tl:["Syscalls","Kernel","Serveur TCP"],content:`
+<div class="sec"><div class="sec-title">⚡ socket() — Créer une Socket</div>
+<div class="cw"><div class="ch"><div class="cl"><span class="cd cdr"></span><span class="cd cdy"></span><span class="cd cdg"></span> C — Prototype et internals</div><button class="ccopy" onclick="cc(this)">Copier</button></div><div class="cb"><pre><span class="inc">#include &lt;sys/socket.h&gt;</span>
+
+<span class="tp2">int</span> <span class="fn">socket</span>(<span class="tp2">int</span> domain, <span class="tp2">int</span> type, <span class="tp2">int</span> protocol);
+<span class="cm">// domain   : AF_INET (IPv4), AF_INET6 (IPv6), AF_UNIX (local)</span>
+<span class="cm">// type     : SOCK_STREAM (TCP), SOCK_DGRAM (UDP)</span>
+<span class="cm">// protocol : 0 = kernel choisit auto (recommandé)</span>
+<span class="cm">// Retour   : fd >= 0 succès, -1 erreur</span>
+<span class="cm">// Erreurs  : EMFILE (trop de fd), ENOMEM, EAFNOSUPPORT</span>
+
+<span class="tp2">int</span> fd = <span class="fn">socket</span>(AF_INET, SOCK_STREAM, <span class="num">0</span>);
+<span class="kw">if</span> (fd < <span class="num">0</span>) { <span class="fn">perror</span>(<span class="str">"socket"</span>); <span class="kw">return</span> <span class="num">1</span>; }</pre></div></div>
+<div class="aw"><div class="ahdr">⚛️ <span>Ce que socket() fait dans le kernel Linux</span></div><div class="ab2"><pre>
+sys_socket() → syscall table
+├── sock_create()
+│   ├── Alloue <span class="ah2">struct socket</span> (slab allocator)
+│   ├── socket->type = SOCK_STREAM
+│   ├── inet_create() [pour AF_INET]
+│   │   ├── Alloue <span class="ah2">struct sock</span> (sk)
+│   │   ├── sk->sk_family   = AF_INET
+│   │   ├── sk->sk_protocol = IPPROTO_TCP
+│   │   ├── sk->sk_state    = <span class="ap">TCP_CLOSE</span>  ← état initial
+│   │   ├── sk->sk_sndbuf   = sysctl_tcp_wmem[1] (~131072)
+│   │   ├── sk->sk_rcvbuf   = sysctl_tcp_rmem[1] (~87380)
+│   │   ├── Initialise sk->sk_receive_queue (sk_buff_head)
+│   │   ├── Initialise sk->sk_write_queue   (sk_buff_head)
+│   │   └── Attache tcp_prot (toutes les ops TCP)
+│   └── socket->sk = sk
+│
+└── sock_map_fd()
+    ├── Alloue struct file dans le VFS
+    ├── file->private_data = socket
+    ├── Alloue fd dans fdtable du processus
+    └── Retourne fd → <span class="ah2">ton entier "sockfd"</span>
+</pre></div></div></div>
+
+<div class="sec"><div class="sec-title">📍 bind() — Attacher une Adresse</div>
+<div class="prose"><p><code>bind()</code> associe une adresse locale (IP + port) à une socket. Pour un <strong>serveur</strong>, c'est obligatoire. Sans bind, le kernel attribuerait un port éphémère lors de <code>connect()</code> — utile côté client, inutile côté serveur.</p></div>
+<div class="cw"><div class="ch"><div class="cl"><span class="cd cdr"></span><span class="cd cdy"></span><span class="cd cdg"></span> C++ — bind() avec SO_REUSEADDR</div><button class="ccopy" onclick="cc(this)">Copier</button></div><div class="cb"><pre><span class="tp2">int</span> <span class="fn">bind</span>(<span class="tp2">int</span> sockfd, <span class="kw">const</span> <span class="kw">struct</span> sockaddr* addr, <span class="tp2">socklen_t</span> len);
+<span class="cm">// Retour : 0 succès, -1 erreur</span>
+<span class="cm">// EADDRINUSE  : port déjà utilisé → SO_REUSEADDR</span>
+<span class="cm">// EACCES      : port &lt; 1024 sans root</span>
+<span class="cm">// EINVAL      : socket déjà bindée</span>
+
+<span class="tp2">int</span> <span class="fn">create_server</span>(<span class="tp2">int</span> port) {
+    <span class="tp2">int</span> fd = <span class="fn">socket</span>(AF_INET, SOCK_STREAM, <span class="num">0</span>);
+    <span class="kw">if</span> (fd < <span class="num">0</span>) { <span class="fn">perror</span>(<span class="str">"socket"</span>); <span class="kw">return</span> -<span class="num">1</span>; }
+
+    <span class="cm">// CRUCIAL : permet de réutiliser le port après un crash/restart</span>
+    <span class="cm">// Sans ça : "Address already in use" pendant ~2-4 min (TIME_WAIT)</span>
+    <span class="tp2">int</span> opt = <span class="num">1</span>;
+    <span class="fn">setsockopt</span>(fd, SOL_SOCKET, SO_REUSEADDR, &opt, <span class="kw">sizeof</span>(opt));
+    <span class="cm">// SO_REUSEPORT : plusieurs processus sur même port (load balancing)</span>
+    <span class="fn">setsockopt</span>(fd, SOL_SOCKET, SO_REUSEPORT, &opt, <span class="kw">sizeof</span>(opt));
+
+    <span class="kw">struct</span> sockaddr_in addr{};
+    addr.sin_family      = AF_INET;
+    addr.sin_port        = <span class="fn">htons</span>(port);
+    addr.sin_addr.s_addr = INADDR_ANY;
+
+    <span class="kw">if</span> (<span class="fn">bind</span>(fd, (<span class="kw">struct</span> sockaddr*)&addr, <span class="kw">sizeof</span>(addr)) < <span class="num">0</span>) {
+        <span class="fn">perror</span>(<span class="str">"bind"</span>); <span class="fn">close</span>(fd); <span class="kw">return</span> -<span class="num">1</span>;
+    }
+    <span class="kw">return</span> fd;
+    <span class="cm">/* Kernel : enregistre l'adresse dans inet_bind_hash[]</span>
+<span class="cm">       Désormais les paquets vers ce port → routés vers notre sock */</span>
+}</pre></div></div></div>
+
+<div class="sec"><div class="sec-title">👂 listen() & accept() — La File d'Attente TCP</div>
+<div class="aw"><div class="ahdr">🔄 <span>Les deux files d'attente du kernel (listen backlog)</span></div><div class="ab2"><pre>
+  Client A ──SYN──►┐
+  Client B ──SYN──►├──► <span class="ah2">SYN Queue (Incomplete)</span>
+  Client C ──SYN──►│    Connexions en cours de handshake (3-way)
+                   │    Max: /proc/sys/net/ipv4/tcp_max_syn_backlog
+                   │
+                   │  TCP 3-way handshake terminé (SYN→SYN-ACK→ACK)
+                   ▼
+            <span class="ah2">Accept Queue (Complete)</span>  ← prêtes pour accept()
+            ┌─────────────────────────────────────────────────┐
+            │  [conn A ESTABLISHED][conn B ESTABLISHED]...    │
+            └───────────────────┬─────────────────────────────┘
+                                │  max = min(backlog, somaxconn)
+                                │  /proc/sys/net/core/somaxconn = 4096
+                                │  Si PLEINE → nouveaux SYN ignorés !
+                                ▼
+                          <span class="ao">accept()</span> ← ton programme
+                                │
+                                ▼
+                      <span class="ah2">Nouveau fd</span> pour ce client
+                      (le fd serveur continue d'accepter)</pre></div></div>
+<div class="cw"><div class="ch"><div class="cl"><span class="cd cdr"></span><span class="cd cdy"></span><span class="cd cdg"></span> C++ — listen() et accept() complets</div><button class="ccopy" onclick="cc(this)">Copier</button></div><div class="cb"><pre><span class="tp2">int</span> <span class="fn">listen</span>(<span class="tp2">int</span> sockfd, <span class="tp2">int</span> backlog);
+<span class="cm">// backlog : taille max accept queue</span>
+<span class="cm">// Kernel applique : min(backlog, somaxconn)</span>
+<span class="cm">// État socket → TCP_LISTEN après cet appel</span>
+<span class="cm">// Recommandé : 128 (modéré) à 4096 (haute charge)</span>
+
+<span class="tp2">int</span> <span class="fn">accept</span>(<span class="tp2">int</span> sockfd, <span class="kw">struct</span> sockaddr* addr, <span class="tp2">socklen_t</span>* len);
+<span class="cm">// Retire UNE connexion de l'accept queue</span>
+<span class="cm">// BLOQUE si queue vide (mode bloquant)</span>
+<span class="cm">// addr  : rempli avec l'adresse du CLIENT (peut être NULL)</span>
+<span class="cm">// Retour: nouveau fd >= 0, -1 si erreur</span>
+<span class="cm">// EINTR : signal reçu → réessayer</span>
+
+<span class="cm">// accept4() : version Linux avec flags (atomi­que !)</span>
+<span class="tp2">int</span> <span class="fn">accept4</span>(<span class="tp2">int</span> sockfd, <span class="kw">struct</span> sockaddr* addr, <span class="tp2">socklen_t</span>* len, <span class="tp2">int</span> flags);
+<span class="cm">// flags = SOCK_NONBLOCK → fd retourné déjà non-bloquant</span>
+<span class="cm">// flags = SOCK_CLOEXEC  → fd fermé après exec()</span>
+<span class="cm">// Préférer accept4() à accept() + fcntl() (2 syscalls → 1)</span>
+
+<span class="cm">// ── Serveur complet ──────────────────────────────────────────────</span>
+<span class="kw">void</span> <span class="fn">run_server</span>(<span class="tp2">int</span> port) {
+    <span class="tp2">int</span> srv = <span class="fn">create_server</span>(port);
+    <span class="kw">if</span> (srv < <span class="num">0</span>) <span class="kw">return</span>;
+
+    <span class="kw">if</span> (<span class="fn">listen</span>(srv, <span class="num">128</span>) < <span class="num">0</span>) {
+        <span class="fn">perror</span>(<span class="str">"listen"</span>); <span class="fn">close</span>(srv); <span class="kw">return</span>;
+    }
+    std::cout << <span class="str">"Serveur sur :"</span> << port << std::endl;
+
+    <span class="kw">while</span> (<span class="kw">true</span>) {
+        <span class="kw">struct</span> sockaddr_in cli{};
+        <span class="tp2">socklen_t</span> cli_len = <span class="kw">sizeof</span>(cli);
+
+        <span class="tp2">int</span> cli_fd = <span class="fn">accept</span>(srv, (<span class="kw">struct</span> sockaddr*)&cli, &cli_len);
+        <span class="kw">if</span> (cli_fd < <span class="num">0</span>) {
+            <span class="kw">if</span> (errno == EINTR) <span class="kw">continue</span>;
+            <span class="fn">perror</span>(<span class="str">"accept"</span>); <span class="kw">break</span>;
+        }
+        <span class="tp2">char</span> ip[INET_ADDRSTRLEN];
+        <span class="fn">inet_ntop</span>(AF_INET, &cli.sin_addr, ip, <span class="kw">sizeof</span>(ip));
+        std::cout << <span class="str">"Client: "</span> << ip << <span class="str">":"</span> << <span class="fn">ntohs</span>(cli.sin_port) << std::endl;
+        <span class="fn">handle_client</span>(cli_fd); <span class="cm">// puis close(cli_fd)</span>
+    }
+    <span class="fn">close</span>(srv);
+}</pre></div></div>
+<div class="cal cw2"><div class="cal-icon">⚠️</div><div class="cal-b"><div class="cal-t">SYN Flood — Attaque sur la SYN Queue</div><div class="cal-x">Un attaquant envoie des milliers de SYN sans jamais compléter le handshake, saturant la SYN Queue. Protection Linux : <code>tcp_syncookies=1</code> — le kernel encode l'état dans le numéro de séquence du SYN-ACK, sans stocker l'état. Vérifier : <code>cat /proc/sys/net/ipv4/tcp_syncookies</code></div></div></div></div>
+<div class="qw"><div class="qt">🧪 Quiz — Chapitre 4</div><div class="qq">Que se passe-t-il quand l'accept queue est pleine et qu'un nouveau client envoie un SYN ?</div><div class="qos"><button class="qo" onclick="quiz(this,false)">Le kernel envoie RST immédiatement</button><button class="qo" onclick="quiz(this,true)">Le SYN est ignoré — le client retente avec backoff exponentiel</button><button class="qo" onclick="quiz(this,false)">accept() retourne -1 avec ECONNREFUSED</button><button class="qo" onclick="quiz(this,false)">La connexion attend indéfiniment</button></div><div class="qf" id="qf3"></div></div>`},
+
+{id:4,group:"Syscalls Réseau",title:"connect() send() recv() shutdown()",emoji:"📨",desc:"Côté client, envoi robuste, framing TCP, fermeture propre — avec tous les cas limites kernel.",tags:["ts","tk","tp"],tl:["send/recv","connect","shutdown"],content:`
+<div class="sec"><div class="sec-title">🔗 connect() — Déclencher le Handshake TCP</div>
+<div class="cw"><div class="ch"><div class="cl"><span class="cd cdr"></span><span class="cd cdy"></span><span class="cd cdg"></span> C++ — Client TCP complet</div><button class="ccopy" onclick="cc(this)">Copier</button></div><div class="cb"><pre><span class="tp2">int</span> <span class="fn">connect</span>(<span class="tp2">int</span> fd, <span class="kw">const</span> <span class="kw">struct</span> sockaddr* addr, <span class="tp2">socklen_t</span> len);
+<span class="cm">// Déclenche le TCP 3-way handshake (SYN → SYN-ACK → ACK)</span>
+<span class="cm">// BLOQUE jusqu'à établissement (ou timeout ~127s !)</span>
+<span class="cm">// Retour : 0 succès, -1 erreur</span>
+<span class="cm">// ECONNREFUSED : RST reçu (personne n'écoute)</span>
+<span class="cm">// ETIMEDOUT    : pas de réponse (firewall, machine down)</span>
+<span class="cm">// EINPROGRESS  : non-bloquant, connexion en cours</span>
+
+<span class="tp2">int</span> <span class="fn">tcp_connect</span>(<span class="kw">const</span> std::string& host, <span class="tp2">int</span> port) {
+    <span class="tp2">int</span> fd = <span class="fn">socket</span>(AF_INET, SOCK_STREAM, <span class="num">0</span>);
+    <span class="kw">if</span> (fd < <span class="num">0</span>) { <span class="fn">perror</span>(<span class="str">"socket"</span>); <span class="kw">return</span> -<span class="num">1</span>; }
+
+    <span class="kw">struct</span> sockaddr_in srv{};
+    srv.sin_family = AF_INET;
+    srv.sin_port   = <span class="fn">htons</span>(port);
+    <span class="kw">if</span> (<span class="fn">inet_pton</span>(AF_INET, host.c_str(), &srv.sin_addr) <= <span class="num">0</span>) {
+        std::cerr << <span class="str">"IP invalide\n"</span>; <span class="fn">close</span>(fd); <span class="kw">return</span> -<span class="num">1</span>;
+    }
+    <span class="kw">if</span> (<span class="fn">connect</span>(fd, (<span class="kw">struct</span> sockaddr*)&srv, <span class="kw">sizeof</span>(srv)) < <span class="num">0</span>) {
+        <span class="fn">perror</span>(<span class="str">"connect"</span>); <span class="fn">close</span>(fd); <span class="kw">return</span> -<span class="num">1</span>;
+    }
+    <span class="kw">return</span> fd; <span class="cm">// connexion établie, TCP_ESTABLISHED</span>
+}</pre></div></div></div>
+
+<div class="sec"><div class="sec-title">📤 send() & recv() — Envoi et Réception Robustes</div>
+<div class="cal cd2"><div class="cal-icon">🚨</div><div class="cal-b"><div class="cal-t">Règle Absolue — TCP est un flux, PAS des messages !</div><div class="cal-x">TCP ne préserve <strong>pas</strong> les frontières des messages. Un <code>send("Hello World", 11)</code> peut arriver en 2 <code>recv()</code> : "Hell" puis "o World". Ou 3 <code>send()</code> peuvent arriver en 1 <code>recv()</code>. Tu dois gérer le <strong>framing</strong> manuellement : longueur préfixée, délimiteur, ou protocole fixe.</div></div></div>
+<div class="cw"><div class="ch"><div class="cl"><span class="cd cdr"></span><span class="cd cdy"></span><span class="cd cdg"></span> C++ — send_all(), recv_all() et protocole avec framing</div><button class="ccopy" onclick="cc(this)">Copier</button></div><div class="cb"><pre><span class="tp2">ssize_t</span> <span class="fn">send</span>(<span class="tp2">int</span> fd, <span class="kw">const</span> <span class="tp2">void</span>* buf, <span class="tp2">size_t</span> len, <span class="tp2">int</span> flags);
+<span class="tp2">ssize_t</span> <span class="fn">recv</span>(<span class="tp2">int</span> fd, <span class="tp2">void</span>* buf, <span class="tp2">size_t</span> len, <span class="tp2">int</span> flags);
+<span class="cm">// Retour : octets traités, 0 = connexion fermée (recv), -1 = erreur</span>
+<span class="cm">// Flags utiles : MSG_NOSIGNAL (pas de SIGPIPE), MSG_DONTWAIT (non-bloquant)</span>
+<span class="cm">//               MSG_WAITALL (recv attend exactement len), MSG_PEEK (sans consommer)</span>
+
+<span class="cm">// ── send() robuste ─────────────────────────────────────────────────</span>
+<span class="tp2">bool</span> <span class="fn">send_all</span>(<span class="tp2">int</span> fd, <span class="kw">const</span> <span class="tp2">void</span>* data, <span class="tp2">size_t</span> len) {
+    <span class="kw">const</span> <span class="tp2">char</span>* ptr = <span class="kw">static_cast</span>&lt;<span class="kw">const</span> <span class="tp2">char</span>*&gt;(data);
+    <span class="kw">while</span> (len > <span class="num">0</span>) {
+        <span class="tp2">ssize_t</span> n = <span class="fn">send</span>(fd, ptr, len, MSG_NOSIGNAL);
+        <span class="kw">if</span> (n <= <span class="num">0</span>) {
+            <span class="kw">if</span> (n < <span class="num">0</span> && errno == EINTR) <span class="kw">continue</span>;
+            <span class="kw">return</span> <span class="kw">false</span>;
+        }
+        ptr += n; len -= n;
+    }
+    <span class="kw">return</span> <span class="kw">true</span>;
+}
+
+<span class="cm">// ── recv() robuste ─────────────────────────────────────────────────</span>
+<span class="tp2">bool</span> <span class="fn">recv_all</span>(<span class="tp2">int</span> fd, <span class="tp2">void</span>* data, <span class="tp2">size_t</span> len) {
+    <span class="tp2">char</span>* ptr = <span class="kw">static_cast</span>&lt;<span class="tp2">char</span>*&gt;(data);
+    <span class="kw">while</span> (len > <span class="num">0</span>) {
+        <span class="tp2">ssize_t</span> n = <span class="fn">recv</span>(fd, ptr, len, <span class="num">0</span>);
+        <span class="kw">if</span> (n == <span class="num">0</span>) <span class="kw">return</span> <span class="kw">false</span>; <span class="cm">// connexion fermée</span>
+        <span class="kw">if</span> (n < <span class="num">0</span>) {
+            <span class="kw">if</span> (errno == EINTR) <span class="kw">continue</span>;
+            <span class="kw">return</span> <span class="kw">false</span>;
+        }
+        ptr += n; len -= n;
+    }
+    <span class="kw">return</span> <span class="kw">true</span>;
+}
+
+<span class="cm">// ── Protocole avec longueur préfixée (framing correct) ─────────────</span>
+<span class="tp2">bool</span> <span class="fn">send_msg</span>(<span class="tp2">int</span> fd, <span class="kw">const</span> std::string& msg) {
+    <span class="tp2">uint32_t</span> net_len = <span class="fn">htonl</span>((<span class="tp2">uint32_t</span>)msg.size());
+    <span class="kw">return</span> <span class="fn">send_all</span>(fd, &net_len, <span class="num">4</span>) && <span class="fn">send_all</span>(fd, msg.data(), msg.size());
+}
+
+std::string <span class="fn">recv_msg</span>(<span class="tp2">int</span> fd) {
+    <span class="tp2">uint32_t</span> net_len;
+    <span class="kw">if</span> (!<span class="fn">recv_all</span>(fd, &net_len, <span class="num">4</span>)) <span class="kw">return</span> <span class="str">""</span>;
+    <span class="tp2">uint32_t</span> len = <span class="fn">ntohl</span>(net_len);
+    <span class="kw">if</span> (len > <span class="num">64</span> * <span class="num">1024</span> * <span class="num">1024</span>) <span class="kw">return</span> <span class="str">""</span>; <span class="cm">// sanity: max 64 MB</span>
+    std::string buf(len, <span class="str">'\0'</span>);
+    <span class="kw">if</span> (!<span class="fn">recv_all</span>(fd, buf.data(), len)) <span class="kw">return</span> <span class="str">""</span>;
+    <span class="kw">return</span> buf;
+}
+<span class="cm">// Format sur le réseau: [uint32_t len big-endian][...data...len bytes...]</span></pre></div></div></div>
+
+<div class="sec"><div class="sec-title">🔒 shutdown() vs close() — Fermeture Propre</div>
+<div class="aw"><div class="ahdr">🔄 <span>TCP 4-way handshake de fermeture</span></div><div class="ab2"><pre>
+<span class="ah2">CLIENT</span>                                    <span class="ah2">SERVEUR</span>
+  │  shutdown(fd, SHUT_WR)                  │
+  │───────────── FIN ──────────────────────►│  "je n'enverrai plus rien"
+  │                                         │
+  │◄──────────── ACK ───────────────────────│  "reçu, ok"
+  │                                         │  (peut encore envoyer !)
+  │◄──────────── FIN ───────────────────────│  "moi non plus"
+  │                                         │
+  │───────────── ACK ──────────────────────►│
+  │                                         │
+  │  TIME_WAIT (2*MSL ≈ 60-120s)            │  CLOSED
+
+<span class="ay">shutdown(fd, SHUT_WR)   </span>→ envoie FIN, ferme moitié écriture
+<span class="ay">shutdown(fd, SHUT_RD)   </span>→ ferme moitié lecture
+<span class="ay">shutdown(fd, SHUT_RDWR) </span>→ les deux
+<span class="ay">close(fd)               </span>→ décrémente ref count ; si 0 → envoie FIN
+                          Avec fork()/dup() : close() seul ne suffit pas !</pre></div></div>
+<div class="cal ci"><div class="cal-icon">💡</div><div class="cal-b"><div class="cal-t">Bonne pratique — shutdown() avant close()</div><div class="cal-x">Pour une fermeture propre TCP, appelle d'abord <code>shutdown(fd, SHUT_WR)</code> puis attends que l'autre côté ferme (<code>recv()</code> retourne 0), puis <code>close(fd)</code>. Cela garantit que toutes les données ont été reçues. Un simple <code>close()</code> peut envoyer RST si le send buffer n'est pas vide.</div></div></div></div>
+
+<div class="sec"><div class="sec-title">⚙️ setsockopt() — Tuning Socket</div>
+<div class="cw"><div class="ch"><div class="cl"><span class="cd cdr"></span><span class="cd cdy"></span><span class="cd cdg"></span> C++ — Options importantes</div><button class="ccopy" onclick="cc(this)">Copier</button></div><div class="cb"><pre><span class="tp2">int</span> opt = <span class="num">1</span>;
+<span class="cm">// SO_REUSEADDR : réutiliser port en TIME_WAIT (quasi-obligatoire serveur)</span>
+<span class="fn">setsockopt</span>(fd, SOL_SOCKET, SO_REUSEADDR, &opt, <span class="kw">sizeof</span>(opt));
+
+<span class="cm">// TCP_NODELAY : désactive l'algo de Nagle (latence réduite pour temps-réel)</span>
+<span class="cm">// Nagle regroupe petits paquets → latence +40ms possible !</span>
+<span class="fn">setsockopt</span>(fd, IPPROTO_TCP, TCP_NODELAY, &opt, <span class="kw">sizeof</span>(opt));
+
+<span class="cm">// SO_KEEPALIVE : détecte connexions mortes (firewall silencieux)</span>
+<span class="fn">setsockopt</span>(fd, SOL_SOCKET, SO_KEEPALIVE, &opt, <span class="kw">sizeof</span>(opt));
+<span class="tp2">int</span> idle=<span class="num">30</span>, intvl=<span class="num">5</span>, cnt=<span class="num">3</span>;
+<span class="fn">setsockopt</span>(fd, IPPROTO_TCP, TCP_KEEPIDLE,  &idle,  <span class="kw">sizeof</span>(<span class="tp2">int</span>));
+<span class="fn">setsockopt</span>(fd, IPPROTO_TCP, TCP_KEEPINTVL, &intvl, <span class="kw">sizeof</span>(<span class="tp2">int</span>));
+<span class="fn">setsockopt</span>(fd, IPPROTO_TCP, TCP_KEEPCNT,   &cnt,   <span class="kw">sizeof</span>(<span class="tp2">int</span>));
+
+<span class="cm">// SO_RCVBUF / SO_SNDBUF : agrandir les buffers kernel (perf réseau)</span>
+<span class="tp2">int</span> bufsize = <span class="num">1024</span> * <span class="num">1024</span>; <span class="cm">// 1 MB</span>
+<span class="fn">setsockopt</span>(fd, SOL_SOCKET, SO_RCVBUF, &bufsize, <span class="kw">sizeof</span>(bufsize));
+<span class="fn">setsockopt</span>(fd, SOL_SOCKET, SO_SNDBUF, &bufsize, <span class="kw">sizeof</span>(bufsize));</pre></div></div></div>`},
+
+{id:5,group:"TCP en Profondeur",title:"TCP — Handshake, États & Internals",emoji:"🤝",desc:"3-way handshake détaillé, machine d'états TCP complète, TIME_WAIT, retransmission, contrôle de congestion.",tags:["tp","tk","tf"],tl:["TCP States","Handshake","Congestion"],content:`
+<div class="sec"><div class="sec-title">🤝 TCP 3-Way Handshake — Ce qui se passe vraiment</div>
+<div class="aw"><div class="ahdr">🔄 <span>TCP 3-Way Handshake — Séquence kernel complète</span></div><div class="ab2"><pre>
+<span class="ah2">CLIENT</span>                                       <span class="ah2">SERVEUR</span>
+  │                                             │  état: LISTEN
+  │  connect() appelé                           │
+  │  Kernel choisit ISN aléatoire = 1000        │
+  │  État: SYN_SENT                             │
+  │                                             │
+  │──── SYN (seq=1000, ctl=SYN) ───────────────►│
+  │  "Je veux me connecter,                     │  Reçoit SYN
+  │   mon numéro de départ est 1000"            │  Choisit ISN = 5000
+  │                                             │  État: SYN_RECEIVED
+  │                                             │  Alloue ressources (SYN queue)
+  │◄─── SYN-ACK (seq=5000, ack=1001) ──────────│
+  │  "Ok ! Moi je démarre à 5000,               │
+  │   j'attends ton octet 1001"                 │
+  │  connect() retourne 0                       │
+  │  État: ESTABLISHED                          │
+  │                                             │
+  │──── ACK (seq=1001, ack=5001) ──────────────►│
+  │  "Parfait ! J'attends ton 5001"             │  accept() débloqué
+  │                                             │  État: ESTABLISHED
+  │  ══════════ DONNÉES ÉCHANGEABLES ══════════ │
+
+<span class="ay">ISN (Initial Sequence Number) :</span>
+  - Aléatoire pour sécurité (prévenir TCP sequence prediction attack)
+  - 32 bits → wraparound géré automatiquement après 4 Go
+  - SYN et FIN consomment chacun 1 numéro de séquence</pre></div></div></div>
+
+<div class="sec"><div class="sec-title">🗺️ Machine d'États TCP Complète</div>
+<div class="sp"><span class="spl sn">CLOSED</span><span class="spl sl">LISTEN</span><span class="spl ss2">SYN_SENT</span><span class="spl ss2">SYN_RECEIVED</span><span class="spl se">ESTABLISHED</span><span class="spl sw3">FIN_WAIT_1</span><span class="spl sw3">FIN_WAIT_2</span><span class="spl sc">CLOSE_WAIT</span><span class="spl sc">LAST_ACK</span><span class="spl sw3">TIME_WAIT</span><span class="spl sn">CLOSING</span></div>
+<div class="aw"><div class="ahdr">🗺️ <span>Transitions d'états TCP (RFC 793) + commandes Linux</span></div><div class="ab2"><pre>
+                  <span class="at">CLOSED</span>
+                  │      ▲
+     listen()     │      │ timeout/RST
+                  ▼      │
+                <span class="ab3">LISTEN</span>──────────────────── (close) ──► <span class="at">CLOSED</span>
+                  │
+   SYN reçu ──────┤
+                  ▼
+            <span class="ap">SYN_RECEIVED</span>──── (RST reçu) ──────────► <span class="at">CLOSED</span>
+                  │
+   ACK reçu ──────┤
+                  ▼
+            <span class="ah2">ESTABLISHED</span> ◄── (connect+SYN-ACK reçu) ── <span class="ap">SYN_SENT</span>
+                  │                                       ▲
+                  │                               connect() called
+    close()────────┤──────────────────────── FIN reçu ──► <span class="sc">CLOSE_WAIT</span>
+                  ▼                                       │
+             <span class="ay">FIN_WAIT_1</span>                           close()│
+                  │                                       ▼
+    ACK reçu ─────┤                                 <span class="sc">LAST_ACK</span>
+                  ▼                                       │
+             <span class="ay">FIN_WAIT_2</span>                         ACK reçu │
+                  │                                       ▼
+    FIN reçu ─────┤                                  <span class="at">CLOSED</span>
+                  ▼
+            <span class="ay">TIME_WAIT</span> ──── 2*MSL (~60-120s) ──────► <span class="at">CLOSED</span>
+
+<span class="ar2">CLOSE_WAIT</span> : FIN reçu du pair, notre app n'a pas encore close()
+             Bug courant : beaucoup de CLOSE_WAIT = fuite de connexions !
+<span class="ar2">TIME_WAIT</span>  : Attend pour re-envoyer ACK final si perdu + purge vieux paquets</pre></div></div>
+<div class="cal ci"><div class="cal-icon">🕐</div><div class="cal-b"><div class="cal-t">TIME_WAIT — Pourquoi ça existe et comment l'éviter</div><div class="cal-x"><strong>Pourquoi ?</strong> Le dernier ACK peut être perdu. TIME_WAIT attend 2*MSL (Max Segment Lifetime ≈ 60s) pour le renvoyer si besoin, et s'assurer qu'aucun vieux paquet ne traine.<br><strong>Problème :</strong> Un serveur haute perf peut avoir des milliers de connexions TIME_WAIT, épuisant les ports locaux.<br><strong>Solutions :</strong> <code>SO_REUSEADDR</code> côté serveur, <code>net.ipv4.tcp_tw_reuse=1</code> côté client (<code>sysctl</code>).</div></div></div></div>
+
+<div class="sec"><div class="sec-title">🔄 Retransmission, Fenêtre Glissante & Congestion</div>
+<div class="aw"><div class="ahdr">📊 <span>Sliding Window & Contrôle de congestion</span></div><div class="ab2"><pre>
+<span class="ah2">Sliding Window — TCP envoie N segments sans attendre ACK</span>
+
+Sender buffer :
+  ┌────┬────┬────┬────┬────┬────┬────┬────┐
+  │ACK │ACK │ S  │ S  │ S  │    │    │    │
+  │1001│1501│2001│2501│3001│3501│4001│4501│
+  └────┴────┴────┴────┴────┴────┴────┴────┘
+           ───ACKé──── ─── in flight ─── ── peut envoyer ──
+
+  Peut envoyer = min(cwnd, rwnd) - in_flight
+  rwnd : taille annoncée par le receiver (flow control)
+  cwnd : congestion window (calculée par TCP)
+
+<span class="ah2">Algorithme de contrôle de congestion :</span>
+
+  cwnd │                   ╱
+       │              ╱╱╱╱
+       │         ╱╱╱╱  ← Congestion Avoidance (+1 MSS/RTT)
+       │    ╱╱╱╱
+       │╱╱╱╱ ← Slow Start (×2/RTT, exponentiel)  DROP! ↓
+       └──────────────────────────────────────── RTT
+
+  Slow Start       : cwnd *= 2 chaque RTT (jusqu'à ssthresh)
+  Cong. Avoidance  : cwnd += 1 MSS / RTT (linéaire)
+  Perte détectée   : ssthresh = cwnd/2, cwnd = 1 (Reno) ou cwnd/2 (CUBIC)
+
+  Algos Linux : CUBIC (défaut), BBR (Google, préféré haute perf)
+  $ cat /proc/sys/net/ipv4/tcp_congestion_control
+  $ sysctl net.ipv4.tcp_congestion_control=bbr</pre></div></div></div>
+
+<div class="sec"><div class="sec-title">⚡ Algorithme de Nagle — Impact sur la Latence</div>
+<div class="prose"><p>L'algorithme de Nagle regroupe les petits paquets pour réduire la congestion réseau. Mais il peut ajouter jusqu'à 40ms de latence — catastrophique pour les applications interactives (SSH, jeux, IRC).</p></div>
+<div class="aw"><div class="ahdr">⏱️ <span>Nagle Algorithm — Quand il pose problème</span></div><div class="ab2"><pre>
+<span class="ah2">Sans TCP_NODELAY (Nagle actif) :</span>
+  App envoie "HE" (2 bytes)
+  TCP attend si données en vol → <span class="ar2">attend jusqu'à 200ms</span> !
+  App envoie "LLO" (3 bytes)
+  TCP envoie ["HELLO"] ensemble
+  → Latence = ACK delay (40ms) + Nagle delay = jusqu'à 200ms !
+
+<span class="ah2">Avec TCP_NODELAY (Nagle désactivé) :</span>
+  App envoie "HE"  → envoyé immédiatement
+  App envoie "LLO" → envoyé immédiatement
+  → Latence &lt; 1ms
+
+<span class="ay">RÈGLE : Pour ft_irc, jeux, SSH, chat → TOUJOURS TCP_NODELAY</span>
+<span class="ay">        Pour transferts bulk (fichiers) → Nagle ok (moins de paquets)</span></pre></div></div>
+<div class="cw"><div class="ch"><div class="cl"><span class="cd cdr"></span><span class="cd cdy"></span><span class="cd cdg"></span> C++ — Désactiver Nagle</div><button class="ccopy" onclick="cc(this)">Copier</button></div><div class="cb"><pre><span class="inc">#include &lt;netinet/tcp.h&gt;</span>
+<span class="tp2">int</span> opt = <span class="num">1</span>;
+<span class="fn">setsockopt</span>(fd, IPPROTO_TCP, TCP_NODELAY, &opt, <span class="kw">sizeof</span>(opt));
+<span class="cm">// À faire sur CHAQUE fd client (pas seulement le fd serveur)</span></pre></div></div></div>`},
+
+{id:6,group:"TCP en Profondeur",title:"UDP — Datagrammes & Cas d'Usage",emoji:"⚡",desc:"UDP sans connexion, broadcast, multicast, serveur/client UDP complets, comparaison avec TCP.",tags:["tb","tf","ts"],tl:["UDP","Datagram","Performance"],content:`
+<div class="sec"><div class="sec-title">⚡ TCP vs UDP — Comparaison Fondamentale</div>
+<div class="tw2"><table><thead><tr><th>Caractéristique</th><th>TCP</th><th>UDP</th></tr></thead><tbody>
+<tr><td>Connexion</td><td class="g">Oui (3-way handshake)</td><td class="r">Non (connectionless)</td></tr>
+<tr><td>Fiabilité</td><td class="g">Garantie (retransmission)</td><td class="r">Aucune (perte possible)</td></tr>
+<tr><td>Ordre</td><td class="g">Garanti</td><td class="r">Non garanti</td></tr>
+<tr><td>En-tête</td><td>20 octets minimum</td><td class="g">8 octets seulement</td></tr>
+<tr><td>Frontières msgs</td><td class="r">Flux continu (pas de frontières)</td><td class="g">Préservées (datagramme)</td></tr>
+<tr><td>Vitesse</td><td>Plus lent (overhead)</td><td class="g">Plus rapide (minimal)</td></tr>
+<tr><td>Flow control</td><td class="g">Oui (fenêtre glissante)</td><td class="r">Non</td></tr>
+<tr><td>Usage</td><td>HTTP, SSH, FTP, ft_irc</td><td>DNS, jeux, VoIP, QUIC</td></tr>
+</tbody></table></div>
+<div class="cg"><div class="card"><div class="card-icon">🎮</div><div class="card-title">Jeux vidéo</div><div class="card-desc">Positions joueurs. Mieux valent des données périmées que d'attendre une retransmission. Fiabilité partielle custom.</div></div><div class="card"><div class="card-icon">📞</div><div class="card-title">VoIP / Vidéo</div><div class="card-desc">Zoom, Discord. Un paquet vocal perdu = micro-coupure acceptable. Retransmission TCP = délai audible.</div></div><div class="card"><div class="card-icon">🌐</div><div class="card-title">DNS</div><div class="card-desc">Requêtes courtes (&lt;512 octets). 1 requête = 1 réponse. Si timeout, le client relance. Simple et ultra-rapide.</div></div><div class="card"><div class="card-icon">📡</div><div class="card-title">QUIC / HTTP/3</div><div class="card-desc">Protocole Google sur UDP. Fiabilité custom + multiplexage. Plus rapide que TCP+TLS (moins de RTTs).</div></div></div></div>
+
+<div class="sec"><div class="sec-title">💻 Serveur et Client UDP Complets</div>
+<div class="cw"><div class="ch"><div class="cl"><span class="cd cdr"></span><span class="cd cdy"></span><span class="cd cdg"></span> C++ — Serveur UDP echo + client</div><button class="ccopy" onclick="cc(this)">Copier</button></div><div class="cb"><pre><span class="inc">#include &lt;sys/socket.h&gt;</span>
+<span class="inc">#include &lt;netinet/in.h&gt;</span>
+<span class="inc">#include &lt;arpa/inet.h&gt;</span>
+<span class="inc">#include &lt;unistd.h&gt;</span>
+<span class="inc">#include &lt;cstring&gt;</span>
+<span class="inc">#include &lt;iostream&gt;</span>
+
+<span class="cm">// ── SERVEUR UDP ────────────────────────────────────────────────────</span>
+<span class="tp2">int</span> <span class="fn">main</span>() {
+    <span class="cm">// SOCK_DGRAM pour UDP — PAS de listen() ni accept() !</span>
+    <span class="tp2">int</span> fd = <span class="fn">socket</span>(AF_INET, SOCK_DGRAM, <span class="num">0</span>);
+
+    <span class="kw">struct</span> sockaddr_in addr{};
+    addr.sin_family = AF_INET;
+    addr.sin_port   = <span class="fn">htons</span>(<span class="num">9000</span>);
+    addr.sin_addr.s_addr = INADDR_ANY;
+    <span class="fn">bind</span>(fd, (<span class="kw">struct</span> sockaddr*)&addr, <span class="kw">sizeof</span>(addr));
+
+    <span class="tp2">char</span> buf[<span class="num">65507</span>]; <span class="cm">// MTU UDP max usable (65535 - 20 IP - 8 UDP)</span>
+    <span class="kw">while</span> (<span class="kw">true</span>) {
+        <span class="kw">struct</span> sockaddr_in cli{};
+        <span class="tp2">socklen_t</span> cli_len = <span class="kw">sizeof</span>(cli);
+
+        <span class="cm">// recvfrom() : comme recv() + remplit l'adresse source</span>
+        <span class="tp2">ssize_t</span> n = <span class="fn">recvfrom</span>(fd, buf, <span class="kw">sizeof</span>(buf), <span class="num">0</span>,
+            (<span class="kw">struct</span> sockaddr*)&cli, &cli_len);
+        <span class="kw">if</span> (n < <span class="num">0</span>) { <span class="fn">perror</span>(<span class="str">"recvfrom"</span>); <span class="kw">break</span>; }
+
+        <span class="tp2">char</span> ip[INET_ADDRSTRLEN];
+        <span class="fn">inet_ntop</span>(AF_INET, &cli.sin_addr, ip, <span class="kw">sizeof</span>(ip));
+        std::cout << <span class="str">"["</span> << ip << <span class="str">"] "</span> << std::string(buf,n) << std::endl;
+
+        <span class="cm">// sendto() : envoie vers l'adresse source du datagramme</span>
+        <span class="fn">sendto</span>(fd, buf, n, <span class="num">0</span>, (<span class="kw">struct</span> sockaddr*)&cli, cli_len);
+    }
+    <span class="fn">close</span>(fd);
+}
+
+<span class="cm">// ── CLIENT UDP ─────────────────────────────────────────────────────</span>
+<span class="tp2">int</span> <span class="fn">udp_client</span>() {
+    <span class="tp2">int</span> fd = <span class="fn">socket</span>(AF_INET, SOCK_DGRAM, <span class="num">0</span>);
+
+    <span class="kw">struct</span> sockaddr_in srv{};
+    srv.sin_family = AF_INET;
+    srv.sin_port   = <span class="fn">htons</span>(<span class="num">9000</span>);
+    <span class="fn">inet_pton</span>(AF_INET, <span class="str">"127.0.0.1"</span>, &srv.sin_addr);
+
+    <span class="kw">const</span> <span class="tp2">char</span>* msg = <span class="str">"Hello UDP!"</span>;
+    <span class="fn">sendto</span>(fd, msg, <span class="fn">strlen</span>(msg), <span class="num">0</span>,
+        (<span class="kw">struct</span> sockaddr*)&srv, <span class="kw">sizeof</span>(srv));
+
+    <span class="tp2">char</span> buf[<span class="num">1024</span>];
+    <span class="tp2">ssize_t</span> n = <span class="fn">recvfrom</span>(fd, buf, <span class="kw">sizeof</span>(buf), <span class="num">0</span>, <span class="kw">nullptr</span>, <span class="kw">nullptr</span>);
+    <span class="kw">if</span> (n > <span class="num">0</span>)
+        std::cout << <span class="str">"Réponse: "</span> << std::string(buf, n) << std::endl;
+    <span class="fn">close</span>(fd);
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+
+<span class="cm">// Note UDP : connect() sur un socket UDP n'établit PAS de connexion,
+// il mémorise juste l'adresse destination par défaut → permet d'utiliser
+// send()/recv() au lieu de sendto()/recvfrom()</span></pre></div></div></div>`},
+
+{id:7,group:"I/O Avancé",title:"Blocking vs Non-Blocking & fcntl()",emoji:"⏱️",desc:"Mode bloquant, O_NONBLOCK, EAGAIN, EINPROGRESS — et comment le scheduler Linux gère les threads réseau.",tags:["tk","ts","tf"],tl:["Non-blocking","fcntl","Scheduler"],content:`
+<div class="sec"><div class="sec-title">⏱️ Sockets Bloquantes — Comment le Scheduler Linux Gère Ça</div>
+<div class="aw"><div class="ahdr">🐧 <span>Thread qui dort et se réveille — Kernel Scheduler</span></div><div class="ab2"><pre>
+<span class="ah2">SOCKET BLOQUANTE (défaut)</span>
+
+Thread A : recv(fd, buf, 1024, 0)
+  │
+  ├── Kernel vérifie sk->sk_receive_queue : VIDE
+  ├── Thread A ajouté à la <span class="ah2">wait_queue</span> de la socket
+  ├── Thread A → état <span class="ab3">TASK_INTERRUPTIBLE</span> (dort)
+  │   → CPU libéré pour d'autres threads/processus
+  │
+  │   ... Temps qui passe ...
+  │
+  │   Paquet arrive sur NIC :
+  │   IRQ → softirq → tcp_rcv_established()
+  │   → sk_buff ajouté dans sk_receive_queue
+  │   → <span class="ah2">wake_up_interruptible()</span> sur la wait_queue
+  │
+  ├── Thread A → TASK_RUNNING (prêt à tourner)
+  ├── Scheduler lui alloue du CPU (prochain quantum)
+  └── recv() copie données kernel→user → retourne n
+
+<span class="ah2">SOCKET NON-BLOQUANTE (O_NONBLOCK)</span>
+
+Thread A : recv(fd, buf, 1024, 0)
+  │
+  ├── Kernel vérifie sk_receive_queue : VIDE
+  └── Retourne immédiatement : -1, errno = <span class="ao">EAGAIN</span>
+      → "Pas de données maintenant, réessaie"
+
+<span class="ay">TASK_INTERRUPTIBLE  </span>: dort, réveillable par signal (Ctrl+C)
+<span class="ay">TASK_UNINTERRUPTIBLE</span>: dort, PAS réveillable (disque I/O) → état 'D' dans ps</pre></div></div></div>
+
+<div class="sec"><div class="sec-title">🔧 fcntl() — Passer en Mode Non-Bloquant</div>
+<div class="cw"><div class="ch"><div class="cl"><span class="cd cdr"></span><span class="cd cdy"></span><span class="cd cdg"></span> C++ — fcntl O_NONBLOCK + gestion EAGAIN</div><button class="ccopy" onclick="cc(this)">Copier</button></div><div class="cb"><pre><span class="inc">#include &lt;fcntl.h&gt;</span>
+
+<span class="cm">// ── Passer un fd en non-bloquant ───────────────────────────────────</span>
+<span class="tp2">bool</span> <span class="fn">set_nonblocking</span>(<span class="tp2">int</span> fd) {
+    <span class="tp2">int</span> flags = <span class="fn">fcntl</span>(fd, F_GETFL, <span class="num">0</span>);
+    <span class="kw">if</span> (flags < <span class="num">0</span>) { <span class="fn">perror</span>(<span class="str">"fcntl F_GETFL"</span>); <span class="kw">return</span> <span class="kw">false</span>; }
+    <span class="cm">// |= pour ne PAS effacer les flags existants !</span>
+    <span class="kw">return</span> <span class="fn">fcntl</span>(fd, F_SETFL, flags | O_NONBLOCK) >= <span class="num">0</span>;
+}
+
+<span class="cm">// ── Gestion correcte de EAGAIN ─────────────────────────────────────</span>
+<span class="tp2">ssize_t</span> n = <span class="fn">recv</span>(fd, buf, <span class="kw">sizeof</span>(buf), <span class="num">0</span>);
+<span class="kw">if</span> (n < <span class="num">0</span>) {
+    <span class="kw">if</span> (errno == EAGAIN || errno == EWOULDBLOCK) {
+        <span class="cm">// Pas de données maintenant — NORMAL en non-bloquant</span>
+        <span class="cm">// → utiliser epoll pour être notifié quand données arrivent</span>
+    } <span class="kw">else</span> <span class="kw">if</span> (errno == EINTR) {
+        <span class="cm">// Signal reçu (ex: SIGTERM) → réessayer</span>
+    } <span class="kw">else</span> {
+        <span class="cm">// Vraie erreur : ECONNRESET, ETIMEDOUT, ENOTCONN...</span>
+        <span class="fn">perror</span>(<span class="str">"recv error"</span>);
+    }
+} <span class="kw">else</span> <span class="kw">if</span> (n == <span class="num">0</span>) {
+    <span class="cm">// Connexion fermée proprement par le pair (FIN reçu)</span>
+}
+
+<span class="cm">// ── EINPROGRESS — connect() non-bloquant ──────────────────────────</span>
+<span class="fn">set_nonblocking</span>(fd);
+<span class="tp2">int</span> ret = <span class="fn">connect</span>(fd, (<span class="kw">struct</span> sockaddr*)&addr, <span class="kw">sizeof</span>(addr));
+<span class="kw">if</span> (ret < <span class="num">0</span> && errno == EINPROGRESS) {
+    <span class="cm">// Handshake TCP en cours — attendre POLLOUT/EPOLLOUT</span>
+    <span class="cm">// Puis vérifier le résultat :</span>
+    <span class="tp2">int</span> err = <span class="num">0</span>; <span class="tp2">socklen_t</span> len = <span class="kw">sizeof</span>(err);
+    <span class="fn">getsockopt</span>(fd, SOL_SOCKET, SO_ERROR, &err, &len);
+    <span class="kw">if</span> (err == <span class="num">0</span>) { <span class="cm">/* connexion réussie */</span> }
+    <span class="kw">else</span> { errno = err; <span class="fn">perror</span>(<span class="str">"connect async"</span>); }
+}
+
+<span class="cm">/* EAGAIN == EWOULDBLOCK sous Linux (même valeur numérique : 11) */</span></pre></div></div></div>`},
+
+{id:8,group:"I/O Avancé",title:"select(), poll() & epoll()",emoji:"📡",desc:"Multiplexage I/O — pourquoi select est lent, comment epoll fonctionne en O(1) dans le kernel, edge vs level triggered.",tags:["tf","tk","ts"],tl:["epoll","O(1)","Event Loop"],content:`
+<div class="sec"><div class="sec-title">🔍 Le Problème — Gérer 10 000 Connexions</div>
+<div class="prose"><p>Un thread par connexion : 10 000 connexions = 10 000 threads ≈ 80 Go RAM (stack 8MB × 10k) + overhead scheduler énorme. Impossible en pratique.</p><p>La solution : un <strong>seul thread</strong> surveille tous les fd simultanément — il dort jusqu'à ce qu'au moins un fd soit prêt, puis le traite. C'est le <em>multiplexage I/O</em>.</p></div>
+<div class="aw"><div class="ahdr">📊 <span>select vs poll vs epoll — Comparaison</span></div><div class="ab2"><pre>
+              <span class="ar2">select()</span>        <span class="ay">poll()</span>          <span class="ah2">epoll()</span>
+ ──────────────────────────────────────────────────────────
+ Complexité     O(n)            O(n)           <span class="ah2">O(1)</span>
+ Max fd         FD_SETSIZE=1024 illimité        illimité
+ Interface      bitmask         tableau         événements
+ Data copiée    à chaque call   à chaque call   <span class="ah2">dans kernel</span>
+ Edge-trigger   Non             Non             <span class="ah2">Oui (EPOLLET)</span>
+ Scalabilité    Très mauvaise   Mauvaise        <span class="ah2">Excellente</span>
+ Portabilité    POSIX           POSIX           Linux only
+ ──────────────────────────────────────────────────────────
+ 1000 connex.   scan 1000 fd    scan 1000 fd    <span class="ah2">scan 0 fd</span> !
+                                                (kernel notifie
+                                                 seulement actifs)</pre></div></div></div>
+
+<div class="sec"><div class="sec-title">🚀 epoll() — Comment ça Marche dans le Kernel</div>
+<div class="cal ck"><div class="cal-icon">⚛️</div><div class="cal-b"><div class="cal-t">Kernel Internals — epoll en O(1)</div><div class="cal-x">epoll maintient une <strong>rb-tree</strong> (arbre rouge-noir) des fd surveillés. Quand un événement arrive sur un fd (données reçues, connexion prête), le callback enregistré ajoute ce fd dans une <strong>liste doublement chaînée des fd prêts</strong>. <code>epoll_wait()</code> copie uniquement cette liste — pas de scan de tous les fd. D'où la complexité O(1) par rapport au nombre de connexions.</div></div></div>
+<div class="cw"><div class="ch"><div class="cl"><span class="cd cdr"></span><span class="cd cdy"></span><span class="cd cdg"></span> C++ — Serveur epoll haute performance complet</div><button class="ccopy" onclick="cc(this)">Copier</button></div><div class="cb"><pre><span class="inc">#include &lt;sys/epoll.h&gt;</span>
+<span class="inc">#include &lt;sys/socket.h&gt;</span>
+<span class="inc">#include &lt;netinet/in.h&gt;</span>
+<span class="inc">#include &lt;fcntl.h&gt;</span>
+<span class="inc">#include &lt;unistd.h&gt;</span>
+<span class="inc">#include &lt;vector&gt;</span>
+<span class="inc">#include &lt;iostream&gt;</span>
+
+<span class="kw">static</span> <span class="tp2">bool</span> <span class="fn">set_nb</span>(<span class="tp2">int</span> fd) {
+    <span class="tp2">int</span> f = <span class="fn">fcntl</span>(fd, F_GETFL, <span class="num">0</span>);
+    <span class="kw">return</span> f >= <span class="num">0</span> && <span class="fn">fcntl</span>(fd, F_SETFL, f | O_NONBLOCK) >= <span class="num">0</span>;
+}
+<span class="kw">static</span> <span class="tp2">bool</span> <span class="fn">ep_add</span>(<span class="tp2">int</span> epfd, <span class="tp2">int</span> fd, <span class="tp2">uint32_t</span> ev) {
+    <span class="kw">struct</span> epoll_event e{};
+    e.events = ev; e.data.fd = fd;
+    <span class="kw">return</span> <span class="fn">epoll_ctl</span>(epfd, EPOLL_CTL_ADD, fd, &e) == <span class="num">0</span>;
+}
+
+<span class="tp2">int</span> <span class="fn">main</span>() {
+    <span class="cm">// 1. Socket serveur non-bloquante</span>
+    <span class="tp2">int</span> srv = <span class="fn">socket</span>(AF_INET, SOCK_STREAM, <span class="num">0</span>);
+    <span class="tp2">int</span> opt = <span class="num">1</span>;
+    <span class="fn">setsockopt</span>(srv, SOL_SOCKET, SO_REUSEADDR, &opt, <span class="kw">sizeof</span>(opt));
+    <span class="fn">set_nb</span>(srv);
+
+    <span class="kw">struct</span> sockaddr_in addr{};
+    addr.sin_family = AF_INET;
+    addr.sin_port   = <span class="fn">htons</span>(<span class="num">8080</span>);
+    addr.sin_addr.s_addr = INADDR_ANY;
+    <span class="fn">bind</span>(srv, (<span class="kw">struct</span> sockaddr*)&addr, <span class="kw">sizeof</span>(addr));
+    <span class="fn">listen</span>(srv, <span class="num">1024</span>);
+
+    <span class="cm">// 2. Instance epoll</span>
+    <span class="tp2">int</span> epfd = <span class="fn">epoll_create1</span>(EPOLL_CLOEXEC);
+
+    <span class="cm">// 3. Surveiller le fd serveur</span>
+    <span class="cm">// EPOLLIN   = données lisibles / nouvelle connexion</span>
+    <span class="cm">// EPOLLET   = Edge-Triggered (notifié seulement au front montant)</span>
+    <span class="cm">// EPOLLRDHUP = peer a fermé la connexion</span>
+    <span class="fn">ep_add</span>(epfd, srv, EPOLLIN | EPOLLET);
+
+    std::vector&lt;<span class="kw">struct</span> epoll_event&gt; evs(<span class="num">64</span>);
+    std::cout << <span class="str">"epoll server sur port 8080\n"</span>;
+
+    <span class="cm">// 4. Event loop</span>
+    <span class="kw">while</span> (<span class="kw">true</span>) {
+        <span class="tp2">int</span> n = <span class="fn">epoll_wait</span>(epfd, evs.data(), <span class="num">64</span>, <span class="op">-</span><span class="num">1</span>);
+        <span class="cm">// timeout=-1 → bloque jusqu'à événement</span>
+        <span class="kw">if</span> (n < <span class="num">0</span>) { <span class="kw">if</span> (errno==EINTR) <span class="kw">continue</span>; <span class="kw">break</span>; }
+
+        <span class="kw">for</span> (<span class="tp2">int</span> i = <span class="num">0</span>; i < n; i++) {
+            <span class="tp2">int</span> fd    = evs[i].data.fd;
+            <span class="tp2">uint32_t</span> ev = evs[i].events;
+
+            <span class="kw">if</span> (ev & (EPOLLERR | EPOLLHUP)) {
+                <span class="fn">close</span>(fd); <span class="kw">continue</span>;
+            }
+
+            <span class="kw">if</span> (fd == srv) {
+                <span class="cm">// Edge-triggered → BOUCLER accept jusqu'à EAGAIN !</span>
+                <span class="kw">while</span> (<span class="kw">true</span>) {
+                    <span class="tp2">int</span> cli = <span class="fn">accept4</span>(srv, <span class="kw">nullptr</span>, <span class="kw">nullptr</span>,
+                                        SOCK_NONBLOCK | SOCK_CLOEXEC);
+                    <span class="kw">if</span> (cli < <span class="num">0</span>) { <span class="kw">if</span> (errno==EAGAIN) <span class="kw">break</span>; <span class="kw">break</span>; }
+                    <span class="fn">ep_add</span>(epfd, cli, EPOLLIN | EPOLLET | EPOLLRDHUP);
+                    std::cout << <span class="str">"+ client fd="</span> << cli << std::endl;
+                }
+            } <span class="kw">else</span> <span class="kw">if</span> (ev & (EPOLLRDHUP | EPOLLHUP)) {
+                std::cout << <span class="str">"- client fd="</span> << fd << std::endl;
+                <span class="fn">close</span>(fd);
+            } <span class="kw">else</span> <span class="kw">if</span> (ev & EPOLLIN) {
+                <span class="cm">// Edge-triggered → BOUCLER recv jusqu'à EAGAIN !</span>
+                <span class="tp2">char</span> buf[<span class="num">4096</span>];
+                <span class="kw">while</span> (<span class="kw">true</span>) {
+                    <span class="tp2">ssize_t</span> r = <span class="fn">recv</span>(fd, buf, <span class="kw">sizeof</span>(buf), <span class="num">0</span>);
+                    <span class="kw">if</span> (r < <span class="num">0</span>) { <span class="kw">if</span> (errno==EAGAIN) <span class="kw">break</span>; <span class="fn">close</span>(fd); <span class="kw">break</span>; }
+                    <span class="kw">if</span> (r == <span class="num">0</span>) { <span class="fn">close</span>(fd); <span class="kw">break</span>; }
+                    <span class="fn">send</span>(fd, buf, r, MSG_NOSIGNAL); <span class="cm">// echo</span>
+                }
+            }
+        }
+    }
+    <span class="fn">close</span>(epfd); <span class="fn">close</span>(srv);
+}</pre></div></div>
+<div class="aw"><div class="ahdr">⚡ <span>Level-Triggered vs Edge-Triggered</span></div><div class="ab2"><pre>
+<span class="ah2">Level-Triggered (LT) — défaut epoll, comportement de select/poll</span>
+  Notifié TANT QU'il y a des données disponibles.
+  Si tu lis 500 octets sur 1000 disponibles :
+  → epoll_wait() te notifie encore à la prochaine itération
+  ✓ Plus simple à coder
+  ✗ Légèrement moins efficace (notifications multiples)
+
+<span class="ah2">Edge-Triggered (ET) — EPOLLET</span>
+  Notifié UNIQUEMENT quand l'état change (nouvelles données arrivent).
+  Si tu lis 500 sur 1000 octets disponibles :
+  → epoll NE TE NOTIFIERA <span class="ar2">PLUS</span> pour ces 500 restants !
+  → Tu DOIS vider tout le buffer (boucler jusqu'à EAGAIN)
+  ✓ Plus performant (moins d'appels epoll_wait)
+  ✗ Complexité plus élevée
+
+<span class="ay">Règles d'or avec EPOLLET :</span>
+  1. Toujours utiliser des sockets NON-BLOQUANTES
+  2. Toujours boucler recv()/accept() jusqu'à EAGAIN
+  3. Sinon → données perdues, jamais notifié à nouveau !</pre></div></div>
+<div class="qw"><div class="qt">🧪 Quiz — Chapitre 9</div><div class="qq">Avec EPOLLET, tu reçois une notification EPOLLIN, tu fais recv() et lis 500 octets, mais il en reste 500 dans le buffer. Que se passe-t-il ?</div><div class="qos"><button class="qo" onclick="quiz(this,false)">epoll te notifie immédiatement pour les 500 restants</button><button class="qo" onclick="quiz(this,false)">recv() retourne les 500 restants au prochain appel automatiquement</button><button class="qo" onclick="quiz(this,true)">Tu n'es plus notifié — tu dois boucler recv() jusqu'à EAGAIN</button><button class="qo" onclick="quiz(this,false)">Le kernel envoie EPOLLERR pour le buffer non vidé</button></div><div class="qf" id="qf8"></div></div>`},
+
+{id:9,group:"Architecture Serveur",title:"Architectures Haute Performance",emoji:"🏗️",desc:"Reactor pattern, thread pool, event-driven, serveur chat multi-client complet avec epoll.",tags:["tf","ts","tp"],tl:["Reactor","Thread Pool","Event-Driven"],content:`
+<div class="sec"><div class="sec-title">🏗️ Modèles d'Architecture Serveur</div>
+<div class="aw"><div class="ahdr">📊 <span>Évolution des architectures serveur</span></div><div class="ab2"><pre>
+<span class="ar2">1. Mono-client (inutilisable)</span>
+   accept() → handle() → accept() → ...
+   1 client à la fois. Simple, inutile en prod.
+
+<span class="ay">2. Thread-per-connection</span>
+   accept() → new thread(handle) → accept() → ...
+   ✓ Simple à coder
+   ✗ 10k threads = ~80GB RAM + overhead scheduler
+
+<span class="ah2">3. Thread Pool + blocking I/O</span>
+   N threads fixes → queue → worker threads
+   ✓ Ressources bornées
+   ✗ Toujours bloquant, N connexions max = N threads
+
+<span class="ah2">4. Reactor (1 thread, epoll)</span>
+   1 event loop → epoll_wait → callbacks non-bloquants
+   ✓ 100k+ connexions avec 1 seul thread (nginx!)
+   ✗ Pas de CPU-bound work (bloque tout l'event loop)
+
+<span class="ah2">5. Multi-Reactor (N threads × epoll)</span>
+   N threads × Reactor → 1 par CPU core
+   ✓ Utilisé par nginx, Redis, Node.js cluster
+   ✓ Scalabilité maximale (SO_REUSEPORT pour load balancing)
+
+<span class="ah2">6. Proactor (io_uring Linux 5.1+)</span>
+   I/O asynchrone pure → completion queue
+   ✓ Zéro syscall en chemin critique
+   ✓ Futur du réseau haute perf sous Linux</pre></div></div></div>
+
+<div class="sec"><div class="sec-title">💬 Serveur Chat Multi-Client Complet C++</div>
+<div class="cw"><div class="ch"><div class="cl"><span class="cd cdr"></span><span class="cd cdy"></span><span class="cd cdg"></span> C++ — Chat server epoll avec broadcast et nicknames</div><button class="ccopy" onclick="cc(this)">Copier</button></div><div class="cb"><pre><span class="inc">#include &lt;sys/epoll.h&gt;</span>
+<span class="inc">#include &lt;sys/socket.h&gt;</span>
+<span class="inc">#include &lt;netinet/in.h&gt;</span>
+<span class="inc">#include &lt;arpa/inet.h&gt;</span>
+<span class="inc">#include &lt;fcntl.h&gt;</span>
+<span class="inc">#include &lt;unistd.h&gt;</span>
+<span class="inc">#include &lt;map&gt;</span>
+<span class="inc">#include &lt;string&gt;</span>
+<span class="inc">#include &lt;iostream&gt;</span>
+
+<span class="kw">class</span> ChatServer {
+    <span class="tp2">int</span> srv_, epfd_;
+    std::map&lt;<span class="tp2">int</span>, std::string&gt; clients_; <span class="cm">// fd → nick</span>
+
+    <span class="kw">static</span> <span class="tp2">bool</span> <span class="fn">set_nb</span>(<span class="tp2">int</span> fd) {
+        <span class="tp2">int</span> f = <span class="fn">fcntl</span>(fd, F_GETFL, <span class="num">0</span>);
+        <span class="kw">return</span> f >= <span class="num">0</span> && <span class="fn">fcntl</span>(fd, F_SETFL, f|O_NONBLOCK) >= <span class="num">0</span>;
+    }
+    <span class="kw">void</span> <span class="fn">ep_add</span>(<span class="tp2">int</span> fd) {
+        <span class="kw">struct</span> epoll_event e{};
+        e.events = EPOLLIN|EPOLLET|EPOLLRDHUP; e.data.fd = fd;
+        <span class="fn">epoll_ctl</span>(epfd_, EPOLL_CTL_ADD, fd, &e);
+    }
+    <span class="kw">void</span> <span class="fn">broadcast</span>(<span class="kw">const</span> std::string& msg, <span class="tp2">int</span> skip=-<span class="num">1</span>) {
+        <span class="kw">for</span> (<span class="kw">auto</span>& [fd,_] : clients_)
+            <span class="kw">if</span> (fd != skip) <span class="fn">send</span>(fd, msg.data(), msg.size(), MSG_NOSIGNAL);
+    }
+    <span class="kw">void</span> <span class="fn">add_client</span>(<span class="tp2">int</span> fd) {
+        <span class="fn">set_nb</span>(fd); <span class="fn">ep_add</span>(fd);
+        std::string nick = <span class="str">"user"</span>+std::to_string(fd);
+        clients_[fd] = nick;
+        <span class="fn">broadcast</span>(<span class="str">"*** "</span>+nick+<span class="str">" a rejoint ***\n"</span>, fd);
+        <span class="tp2">const</span> <span class="tp2">char</span>* w = <span class="str">"Bienvenue ! /nick &lt;nom&gt; pour changer\n"</span>;
+        <span class="fn">send</span>(fd, w, <span class="fn">strlen</span>(w), <span class="num">0</span>);
+        std::cout << <span class="str">"[+] "</span> << nick << std::endl;
+    }
+    <span class="kw">void</span> <span class="fn">del_client</span>(<span class="tp2">int</span> fd) {
+        std::string nick = clients_[fd];
+        clients_.erase(fd); <span class="fn">close</span>(fd);
+        <span class="fn">broadcast</span>(<span class="str">"*** "</span>+nick+<span class="str">" est parti ***\n"</span>);
+        std::cout << <span class="str">"[-] "</span> << nick << std::endl;
+    }
+    <span class="kw">void</span> <span class="fn">handle</span>(<span class="tp2">int</span> fd) {
+        <span class="tp2">char</span> buf[<span class="num">1024</span>];
+        <span class="kw">while</span> (<span class="kw">true</span>) {
+            <span class="tp2">ssize_t</span> n = <span class="fn">recv</span>(fd, buf, <span class="kw">sizeof</span>(buf)-<span class="num">1</span>, <span class="num">0</span>);
+            <span class="kw">if</span> (n <= <span class="num">0</span>) { <span class="kw">if</span> (n<<span class="num">0</span>&&errno==EAGAIN) <span class="kw">break</span>; <span class="fn">del_client</span>(fd); <span class="kw">return</span>; }
+            buf[n] = <span class="str">'\0'</span>;
+            std::string line(buf);
+            <span class="kw">if</span> (!line.empty()&&line.back()==<span class="str">'\n'</span>) line.pop_back();
+            <span class="kw">if</span> (!line.empty()&&line.back()==<span class="str">'\r'</span>) line.pop_back();
+            <span class="kw">if</span> (line.size()>=<span class="num">6</span>&&line.substr(<span class="num">0</span>,<span class="num">6</span>)==<span class="str">"/nick "</span>) {
+                std::string old=clients_[fd]; clients_[fd]=line.substr(<span class="num">6</span>);
+                <span class="fn">broadcast</span>(old+<span class="str">" → "</span>+clients_[fd]+<span class="str">"\n"</span>);
+            } <span class="kw">else</span> {
+                <span class="fn">broadcast</span>(<span class="str">"["</span>+clients_[fd]+<span class="str">"] "</span>+line+<span class="str">"\n"</span>, fd);
+            }
+        }
+    }
+<span class="kw">public</span>:
+    <span class="fn">ChatServer</span>(<span class="tp2">int</span> port) : srv_(-<span class="num">1</span>), epfd_(-<span class="num">1</span>) {
+        srv_ = <span class="fn">socket</span>(AF_INET, SOCK_STREAM, <span class="num">0</span>);
+        <span class="tp2">int</span> opt=<span class="num">1</span>;
+        <span class="fn">setsockopt</span>(srv_, SOL_SOCKET, SO_REUSEADDR, &opt, <span class="kw">sizeof</span>(opt));
+        <span class="fn">set_nb</span>(srv_);
+        <span class="kw">struct</span> sockaddr_in a{}; a.sin_family=AF_INET;
+        a.sin_port=<span class="fn">htons</span>(port); a.sin_addr.s_addr=INADDR_ANY;
+        <span class="fn">bind</span>(srv_,(<span class="kw">struct</span> sockaddr*)&a,<span class="kw">sizeof</span>(a));
+        <span class="fn">listen</span>(srv_,<span class="num">128</span>);
+        epfd_ = <span class="fn">epoll_create1</span>(EPOLL_CLOEXEC);
+        <span class="fn">ep_add</span>(srv_);
+        std::cout << <span class="str">"Chat server port "</span> << port << std::endl;
+    }
+    <span class="kw">void</span> <span class="fn">run</span>() {
+        <span class="kw">struct</span> epoll_event evs[<span class="num">64</span>];
+        <span class="kw">while</span> (<span class="kw">true</span>) {
+            <span class="tp2">int</span> n = <span class="fn">epoll_wait</span>(epfd_, evs, <span class="num">64</span>, -<span class="num">1</span>);
+            <span class="kw">for</span> (<span class="tp2">int</span> i=<span class="num">0</span>;i&lt;n;i++) {
+                <span class="tp2">int</span> fd=evs[i].data.fd; <span class="tp2">uint32_t</span> ev=evs[i].events;
+                <span class="kw">if</span> (ev&(EPOLLERR|EPOLLHUP|EPOLLRDHUP)) { <span class="fn">del_client</span>(fd); <span class="kw">continue</span>; }
+                <span class="kw">if</span> (fd==srv_) {
+                    <span class="kw">while</span>(<span class="kw">true</span>){<span class="tp2">int</span> c=<span class="fn">accept4</span>(srv_,<span class="kw">nullptr</span>,<span class="kw">nullptr</span>,SOCK_NONBLOCK|SOCK_CLOEXEC);if(c<<span class="num">0</span>)<span class="kw">break</span>;<span class="fn">add_client</span>(c);}
+                } <span class="kw">else</span> <span class="kw">if</span> (ev&EPOLLIN) { <span class="fn">handle</span>(fd); }
+            }
+        }
+    }
+    ~<span class="fn">ChatServer</span>() { <span class="fn">close</span>(srv_); <span class="fn">close</span>(epfd_); }
+};
+
+<span class="tp2">int</span> <span class="fn">main</span>() { ChatServer(<span class="num">6667</span>).<span class="fn">run</span>(); }
+<span class="cm">// Tester : nc 127.0.0.1 6667  (plusieurs terminaux)</span>
+<span class="cm">// Compiler: g++ -O2 -std=c++17 -o chat chat.cpp</span></pre></div></div></div>`},
+
+{id:10,group:"Kernel Internals",title:"Kernel Networking Stack Profond",emoji:"⚛️",desc:"sk_buff, softirq, NIC drivers, DMA, trajet complet d'un paquet de la carte réseau jusqu'à recv().",tags:["tk","tf","ts"],tl:["sk_buff","softirq","DMA"],content:`
+<div class="sec"><div class="sec-title">⚛️ sk_buff — La Structure Fondamentale du Kernel</div>
+<div class="prose"><p><code>struct sk_buff</code> est la structure la plus importante du réseau Linux. Elle représente un paquet à n'importe quel niveau de la pile. La clé : chaque couche <strong>n'ajoute pas de copie</strong> — elle ajuste des pointeurs. <code>skb_push()</code> recule le pointeur <code>data</code> pour ajouter un en-tête. <code>skb_pull()</code> l'avance pour retirer un en-tête.</p></div>
+<div class="aw"><div class="ahdr">⚛️ <span>Anatomie d'un sk_buff (simplifié)</span></div><div class="ab2"><pre>
+<span class="ah2">struct sk_buff (linux/skbuff.h)</span>
+┌────────────────────────────────────────────────────────────┐
+│  next, prev       → liste doublement chaînée (sk_buff_head)│
+│  sk               → struct sock propriétaire               │
+│  dev              → struct net_device (carte réseau)       │
+│  len              → longueur totale des données            │
+│  protocol         → ETH_P_IP, ETH_P_ARP, etc.             │
+│  ip_summed        → état du checksum (NONE/PARTIAL/COMPLETE)│
+│                                                            │
+│  Pointeurs dans le buffer de données :                     │
+│  head ─────────────────────────────────────────────────┐  │
+│  data ─────────────────┐                               │  │
+│  tail ──────────┐      │                               │  │
+│  end ───────────────────────────────────────────────── ┘  │
+└────────────────────────────────────────────────────────────┘
+  Mémoire:  [  headroom  ][  DATA  ][  tailroom  ]
+              ▲             ▲          ▲
+              │             │          └── Espace pour futurs en-têtes
+              │             └── Payload actuel
+              └── skb_push() recule data ici pour ajouter en-têtes
+
+<span class="ah2">Ajout en-tête IP (ip_output) :</span>
+  <span class="fn">skb_push</span>(skb, <span class="kw">sizeof</span>(<span class="kw">struct</span> iphdr));  <span class="cm">// data -= sizeof(iphdr)</span>
+  iph = (<span class="kw">struct</span> iphdr *)skb->data;      <span class="cm">// pointer → PAS de copie !</span>
+  iph->version = <span class="num">4</span>; iph->daddr = dst; ...</pre></div></div></div>
+
+<div class="sec"><div class="sec-title">📥 Trajet Complet — NIC → recv()</div>
+<div class="aw"><div class="ahdr">🔄 <span>RX Path — Réception complète d'un paquet TCP</span></div><div class="ab2"><pre>
+<span class="ah2">① MATÉRIEL</span>
+  Paquet arrive sur câble → NIC (Network Interface Card)
+  NIC DMA le paquet en RAM dans son <span class="ab3">RX Ring Buffer</span>
+  (DMA = Direct Memory Access, CPU pas impliqué !)
+  NIC lève une <span class="ao">interruption IRQ</span>
+
+<span class="ah2">② INTERRUPT CONTEXT (très rapide, ne peut pas bloquer)</span>
+  CPU arrête ce qu'il fait → handler d'interruption NIC
+  net_interrupt() → <span class="fn">napi_schedule</span>()
+  Planifie un <span class="ao">softirq NET_RX_SOFTIRQ</span>
+  Réactive les interruptions NIC → retourne VITE
+
+<span class="ah2">③ SOFTIRQ CONTEXT (peut préempter, mais pas dormir)</span>
+  NET_RX_SOFTIRQ → <span class="fn">net_rx_action</span>()
+  <span class="fn">napi_poll</span>() → drain le RX ring buffer
+    ├── Alloue struct sk_buff (slab allocator)
+    ├── Copie ou mappe les données (DMA si possible)
+    └── <span class="fn">netif_receive_skb</span>()
+
+<span class="ah2">④ NETWORK STACK</span>
+  ethernet layer → <span class="fn">ip_rcv</span>() [couche IP]
+    ├── Vérifie checksum IP
+    ├── Défragmentation si nécessaire
+    └── <span class="fn">ip_local_deliver</span>()
+  <span class="fn">tcp_v4_rcv</span>() [couche TCP]
+    ├── Trouve struct sock via <span class="ab3">hash table</span> (IP+port src+dst)
+    ├── Vérifie numéro de séquence (dans la fenêtre ?)
+    ├── Met à jour fenêtre, envoie ACK
+    ├── Ajoute sk_buff dans <span class="ah2">sk->sk_receive_queue</span>
+    └── <span class="fn">sk->sk_data_ready</span>() → wake up !
+
+<span class="ah2">⑤ RÉVEIL DU THREAD</span>
+  <span class="fn">sock_def_readable</span>() → <span class="fn">wake_up_interruptible</span>()
+  Thread bloqué dans recv() → TASK_RUNNING
+
+<span class="ah2">⑥ USER SPACE</span>
+  recv() débloqué
+  <span class="fn">copy_to_user</span>() : données kernel → buffer user
+  sk_buff libéré (<span class="fn">kfree_skb</span>)
+  recv() retourne n octets</pre></div></div></div>
+
+<div class="sec"><div class="sec-title">📤 Trajet Complet — send() → Câble</div>
+<div class="aw"><div class="ahdr">🔄 <span>TX Path — Envoi d'un paquet TCP</span></div><div class="ab2"><pre>
+<span class="ah2">① USER SPACE</span>
+  <span class="fn">send</span>(fd, buf, len, <span class="num">0</span>)
+
+<span class="ah2">② SOCKET LAYER</span>
+  <span class="fn">sock_sendmsg</span>() → <span class="fn">tcp_sendmsg</span>()
+  <span class="fn">copy_from_user</span>() ← <span class="ay">SEULE copie user→kernel</span>
+  Données dans <span class="ah2">sk->sk_write_queue</span> (sk_buff list)
+
+<span class="ah2">③ TCP LAYER — tcp_write_xmit()</span>
+  Contrôle de congestion : cwnd disponible ?
+  Nagle algorithm : assez de données pour envoyer ?
+  Segmentation : données → segments de max MSS octets
+  <span class="fn">tcp_transmit_skb</span>() → ajoute en-tête TCP
+  Numéros de séquence, flags (SYN/ACK/FIN/PSH)
+
+<span class="ah2">④ IP LAYER — ip_queue_xmit()</span>
+  <span class="fn">ip_output</span>() → ajout en-tête IP (src/dst, TTL=64, proto=6)
+  Routage : <span class="fn">ip_route_output</span>() → quelle interface ?
+  Netfilter hooks (iptables/nftables passent ici)
+  Fragmentation si skb > MTU
+
+<span class="ah2">⑤ DRIVER LAYER</span>
+  <span class="fn">dev_queue_xmit</span>() → qdisc (ex: pfifo_fast traffic shaping)
+  <span class="fn">ndo_start_xmit</span>() → driver NIC
+  Paquet dans <span class="ab3">TX Ring Buffer</span> (mémoire partagée DMA)
+  NIC notifiée (écriture MMIO register)
+
+<span class="ah2">⑥ MATÉRIEL + COMPLETION</span>
+  NIC lit TX Ring via DMA → envoie bits sur câble
+  TX completion interrupt → sk_buff libéré
+
+  <span class="ay">Total : 1 seule copie mémoire (copy_from_user)</span>
+  <span class="ay">Reste : manipulation de pointeurs dans sk_buff</span></pre></div></div></div>
+
+<div class="sec"><div class="sec-title">🚀 Zero-Copy — sendfile() et DMA</div>
+<div class="cw"><div class="ch"><div class="cl"><span class="cd cdr"></span><span class="cd cdy"></span><span class="cd cdg"></span> C — sendfile() zero-copy</div><button class="ccopy" onclick="cc(this)">Copier</button></div><div class="cb"><pre><span class="inc">#include &lt;sys/sendfile.h&gt;</span>
+<span class="inc">#include &lt;sys/stat.h&gt;</span>
+<span class="inc">#include &lt;fcntl.h&gt;</span>
+
+<span class="cm">// sendfile() : fichier → socket SANS passer par user space</span>
+<span class="cm">// Utilisé par nginx, Apache pour servir des fichiers statiques</span>
+<span class="tp2">ssize_t</span> <span class="fn">sendfile</span>(<span class="tp2">int</span> out_fd, <span class="tp2">int</span> in_fd, <span class="tp2">off_t</span>* offset, <span class="tp2">size_t</span> count);
+
+<span class="tp2">int</span> <span class="fn">serve_file</span>(<span class="tp2">int</span> sock_fd, <span class="kw">const</span> <span class="tp2">char</span>* path) {
+    <span class="tp2">int</span> file_fd = <span class="fn">open</span>(path, O_RDONLY);
+    <span class="kw">if</span> (file_fd < <span class="num">0</span>) <span class="kw">return</span> -<span class="num">1</span>;
+
+    <span class="kw">struct</span> stat st;
+    <span class="fn">fstat</span>(file_fd, &st);
+
+    <span class="tp2">off_t</span> offset = <span class="num">0</span>;
+    <span class="tp2">ssize_t</span> sent = <span class="fn">sendfile</span>(sock_fd, file_fd, &offset, st.st_size);
+    <span class="cm">// Kernel : page cache → DMA → NIC TX buffer</span>
+    <span class="cm">// Zéro copie en user space !</span>
+    <span class="fn">close</span>(file_fd);
+    <span class="kw">return</span> sent;
+}
+
+<span class="cm">/* Comparaison pour envoyer 1 Go :</span>
+<span class="cm">   read()+send()     : 2 copies CPU, ~8s</span>
+<span class="cm">   sendfile()        : 1 copie DMA,  ~4s</span>
+<span class="cm">   sendfile()+TCP_CORK: batch + DMA, ~2s </span>
+<span class="cm">   io_uring (Linux 5.1+) : async zero-copy, le futur */</span></pre></div></div></div>`},
+
+{id:11,group:"Debug & Outils",title:"tcpdump, strace, ss — Debug Réseau",emoji:"🔬",desc:"Analyser les connexions TCP, capturer des paquets, diagnostiquer des problèmes avec les outils Linux.",tags:["ts","tk","tb"],tl:["tcpdump","strace","ss"],content:`
+<div class="sec"><div class="sec-title">🔬 Outils de Debug Réseau</div>
+<div class="tw2"><table><thead><tr><th>Outil</th><th>Rôle</th><th>Niveau</th></tr></thead><tbody>
+<tr><td class="m">ss</td><td>État des sockets (remplace netstat)</td><td>Socket layer</td></tr>
+<tr><td class="m">tcpdump</td><td>Capture paquets en temps réel (filtres BPF)</td><td>Packet level</td></tr>
+<tr><td class="m">wireshark</td><td>Analyse graphique de captures .pcap</td><td>Packet level</td></tr>
+<tr><td class="m">strace</td><td>Trace les syscalls d'un processus</td><td>Syscall level</td></tr>
+<tr><td class="m">lsof</td><td>Fichiers/fd ouverts (sockets incluses)</td><td>fd level</td></tr>
+<tr><td class="m">netstat</td><td>Connexions actives (legacy, utiliser ss)</td><td>Socket layer</td></tr>
+</tbody></table></div></div>
+
+<div class="sec"><div class="sec-title">📊 ss — Analyser les Sockets en Temps Réel</div>
+<div class="cw"><div class="ch"><div class="cl"><span class="cd cdr"></span><span class="cd cdy"></span><span class="cd cdg"></span> Bash — Commandes ss essentielles</div><button class="ccopy" onclick="cc(this)">Copier</button></div><div class="cb"><pre><span class="cm"># Toutes les connexions TCP (-t) avec adresses (-n sans résolution)</span>
+$ ss -tn
+State    Recv-Q  Send-Q  Local:Port   Peer:Port
+ESTAB    0       0       127.0.0.1:8080  127.0.0.1:54321
+TIME-WAIT 0      0       0.0.0.0:80   ...
+
+<span class="cm"># Recv-Q sur LISTEN = connexions en accept queue (> 0 = surcharge !)</span>
+<span class="cm"># Recv-Q sur ESTAB  = données reçues non lues par l'app (backpressure)</span>
+<span class="cm"># Send-Q sur ESTAB  = données envoyées non encore ACKées par le pair</span>
+
+<span class="cm"># Sockets en écoute avec le processus (-l listen, -p pid)</span>
+$ ss -tlnp
+State   Recv-Q  Send-Q  Local:Port  Peer    Process
+LISTEN  0       128     0.0.0.0:8080  *     ("server",pid=1234,fd=3)
+
+<span class="cm"># Statistiques TCP globales (retransmissions, etc.)</span>
+$ ss -s
+TCP: 234 (estab 89, closed 12, orphaned 3, timewait 45)
+
+<span class="cm"># Infos de congestion TCP (cwnd, rtt, retrans)</span>
+$ ss -tnio
+ESTAB  0  0  127.0.0.1:8080  127.0.0.1:54321
+   timer:(keepalive,28sec,0)
+   rto:204 rtt:1.5/0.75 ato:40 mss:1448 cwnd:10 retrans:0/0</pre></div></div></div>
+
+<div class="sec"><div class="sec-title">📡 tcpdump — Capturer les Paquets</div>
+<div class="cw"><div class="ch"><div class="cl"><span class="cd cdr"></span><span class="cd cdy"></span><span class="cd cdg"></span> Bash — tcpdump commandes clés</div><button class="ccopy" onclick="cc(this)">Copier</button></div><div class="cb"><pre><span class="cm"># Capturer sur loopback, port 8080</span>
+$ tcpdump -i lo -nn port 8080
+
+<span class="cm"># Voir le handshake TCP : [S]=SYN, [S.]=SYN-ACK, [.]=ACK</span>
+$ tcpdump -i lo -nn tcp port 8080
+12:34:56 127.0.0.1.54321 > 127.0.0.1.8080: Flags [S],  seq 1000
+12:34:56 127.0.0.1.8080  > 127.0.0.1.54321: Flags [S.], seq 5000, ack 1001
+12:34:56 127.0.0.1.54321 > 127.0.0.1.8080: Flags [.],  ack 5001
+<span class="cm"># [F.] = FIN-ACK, [R] = RST, [P.] = PUSH-ACK (données)</span>
+
+<span class="cm"># Voir le contenu ASCII des paquets</span>
+$ tcpdump -i any -A port 8080
+
+<span class="cm"># Sauvegarder pour Wireshark</span>
+$ tcpdump -i eth0 -w capture.pcap port 8080
+$ tcpdump -r capture.pcap
+
+<span class="cm"># Filtres BPF avancés</span>
+$ tcpdump 'tcp and port 8080 and host 192.168.1.5'
+$ tcpdump 'tcp[tcpflags] & tcp-syn != 0'    <span class="cm"># seulement SYN</span>
+$ tcpdump 'tcp[tcpflags] & tcp-rst != 0'    <span class="cm"># seulement RST</span></pre></div></div></div>
+
+<div class="sec"><div class="sec-title">🔍 strace — Tracer les Syscalls</div>
+<div class="cw"><div class="ch"><div class="cl"><span class="cd cdr"></span><span class="cd cdy"></span><span class="cd cdg"></span> Bash — strace pour déboguer sockets</div><button class="ccopy" onclick="cc(this)">Copier</button></div><div class="cb"><pre><span class="cm"># Tracer seulement les syscalls réseau</span>
+$ strace -e trace=network ./mon_serveur
+
+<span class="cm"># Tracer un processus existant + timestamps</span>
+$ strace -T -p $(pidof mon_serveur)
+
+<span class="cm"># Sortie typique d'un serveur epoll au démarrage :</span>
+socket(AF_INET, SOCK_STREAM, IPPROTO_TCP) = 3
+setsockopt(3, SOL_SOCKET, SO_REUSEADDR, [1], 4) = 0
+bind(3, {AF_INET, htons(8080), 0.0.0.0}, 16) = 0
+listen(3, 128)                               = 0
+epoll_create1(EPOLL_CLOEXEC)                 = 4
+epoll_ctl(4, EPOLL_CTL_ADD, 3, {EPOLLIN|EPOLLET, {fd=3}}) = 0
+epoll_wait(4, ..., 64, -1)                   = 1  <span class="cm">← BLOQUE ici</span>
+accept4(3, NULL, NULL, SOCK_NONBLOCK)         = 5  <span class="cm">← client arrivé</span>
+epoll_ctl(4, EPOLL_CTL_ADD, 5, {EPOLLIN|EPOLLET, {fd=5}}) = 0
+epoll_wait(4, ..., 64, -1)                   = 1  <span class="cm">← données client</span>
+recv(5, "Hello\n", 4096, 0)                  = 6
+send(5, "Hello\n", 6, MSG_NOSIGNAL)          = 6</pre></div></div></div>`},
+
+{id:12,group:"Projets Complets",title:"Mini Serveur HTTP en C++",emoji:"🌐",desc:"Implémenter un serveur HTTP/1.1 minimal fonctionnel — parser de requêtes, router, réponses, gestion d'erreurs.",tags:["ts","tf","tp"],tl:["HTTP/1.1","Projet","Parser"],content:`
+<div class="sec"><div class="sec-title">🌐 Protocole HTTP/1.1 — Format des Messages</div>
+<div class="aw"><div class="ahdr">📋 <span>Format requête/réponse HTTP/1.1</span></div><div class="ab2"><pre>
+<span class="ah2">REQUÊTE CLIENT :</span>
+GET /index.html HTTP/1.1\r\n
+Host: localhost:8080\r\n
+User-Agent: curl/7.88.0\r\n
+Accept: */*\r\n
+\r\n                          ← ligne vide = fin des headers
+[body si POST/PUT]
+
+<span class="ah2">RÉPONSE SERVEUR :</span>
+HTTP/1.1 200 OK\r\n
+Content-Type: text/html; charset=utf-8\r\n
+Content-Length: 42\r\n
+Connection: close\r\n
+\r\n                          ← ligne vide sépare headers/body
+&lt;html&gt;&lt;body&gt;&lt;h1&gt;Hello!&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;
+
+Codes de statut essentiels :
+  <span class="ah2">200 OK</span>                  → succès
+  <span class="ay">301 Moved Permanently</span>   → redirection permanente
+  <span class="ay">400 Bad Request</span>         → requête malformée
+  <span class="ar2">404 Not Found</span>           → ressource inexistante
+  <span class="ar2">500 Internal Server Error</span>→ bug serveur</pre></div></div></div>
+
+<div class="sec"><div class="sec-title">💻 Serveur HTTP Complet</div>
+<div class="cw"><div class="ch"><div class="cl"><span class="cd cdr"></span><span class="cd cdy"></span><span class="cd cdg"></span> C++ — Mini serveur HTTP/1.1 complet</div><button class="ccopy" onclick="cc(this)">Copier</button></div><div class="cb"><pre><span class="inc">#include &lt;sys/socket.h&gt;</span>
+<span class="inc">#include &lt;netinet/in.h&gt;</span>
+<span class="inc">#include &lt;unistd.h&gt;</span>
+<span class="inc">#include &lt;string&gt;</span>
+<span class="inc">#include &lt;sstream&gt;</span>
+<span class="inc">#include &lt;map&gt;</span>
+<span class="inc">#include &lt;iostream&gt;</span>
+<span class="inc">#include &lt;cstring&gt;</span>
+
+<span class="kw">struct</span> Request {
+    std::string method, path, version;
+    std::map&lt;std::string,std::string&gt; headers;
+    std::string body;
+    <span class="tp2">bool</span> ok = <span class="kw">false</span>;
+};
+
+Request <span class="fn">parse</span>(<span class="kw">const</span> std::string& raw) {
+    Request req;
+    std::istringstream ss(raw);
+    std::string line;
+    <span class="fn">getline</span>(ss, line);
+    <span class="kw">if</span> (!line.empty()&&line.back()==<span class="str">'\r'</span>) line.pop_back();
+    std::istringstream fl(line);
+    fl >> req.method >> req.path >> req.version;
+    <span class="kw">while</span> (<span class="fn">getline</span>(ss, line)) {
+        <span class="kw">if</span> (!line.empty()&&line.back()==<span class="str">'\r'</span>) line.pop_back();
+        <span class="kw">if</span> (line.empty()) { req.ok = <span class="kw">true</span>; <span class="kw">break</span>; }
+        <span class="tp2">size_t</span> c = line.find(<span class="str">':'</span>);
+        <span class="kw">if</span> (c != std::string::npos)
+            req.headers[line.substr(<span class="num">0</span>,c)] = line.substr(c+<span class="num">2</span>);
+    }
+    <span class="kw">return</span> req;
+}
+
+std::string <span class="fn">response</span>(<span class="tp2">int</span> code, <span class="kw">const</span> std::string& status,
+                      <span class="kw">const</span> std::string& ct, <span class="kw">const</span> std::string& body) {
+    std::ostringstream o;
+    o << <span class="str">"HTTP/1.1 "</span> << code << <span class="str">" "</span> << status << <span class="str">"\r\n"</span>
+      << <span class="str">"Content-Type: "</span> << ct << <span class="str">"\r\n"</span>
+      << <span class="str">"Content-Length: "</span> << body.size() << <span class="str">"\r\n"</span>
+      << <span class="str">"Connection: close\r\n\r\n"</span>
+      << body;
+    <span class="kw">return</span> o.str();
+}
+
+std::string <span class="fn">route</span>(<span class="kw">const</span> Request& req) {
+    <span class="kw">if</span> (req.method != <span class="str">"GET"</span>)
+        <span class="kw">return</span> <span class="fn">response</span>(<span class="num">405</span>, <span class="str">"Method Not Allowed"</span>, <span class="str">"text/plain"</span>, <span class="str">"405\n"</span>);
+    <span class="kw">if</span> (req.path == <span class="str">"/"</span> || req.path == <span class="str">"/index.html"</span>) {
+        <span class="kw">return</span> <span class="fn">response</span>(<span class="num">200</span>, <span class="str">"OK"</span>, <span class="str">"text/html"</span>,
+            <span class="str">"&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;body&gt;"</span>
+            <span class="str">"&lt;h1&gt;Serveur C++ sockets!&lt;/h1&gt;"</span>
+            <span class="str">"&lt;/body&gt;&lt;/html&gt;\n"</span>);
+    }
+    <span class="kw">if</span> (req.path == <span class="str">"/api/status"</span>)
+        <span class="kw">return</span> <span class="fn">response</span>(<span class="num">200</span>, <span class="str">"OK"</span>, <span class="str">"application/json"</span>,
+            <span class="str">"{\"status\":\"ok\"}\n"</span>);
+    <span class="kw">return</span> <span class="fn">response</span>(<span class="num">404</span>, <span class="str">"Not Found"</span>, <span class="str">"text/plain"</span>, <span class="str">"404 Not Found\n"</span>);
+}
+
+<span class="tp2">int</span> <span class="fn">main</span>() {
+    <span class="tp2">int</span> srv = <span class="fn">socket</span>(AF_INET, SOCK_STREAM, <span class="num">0</span>);
+    <span class="tp2">int</span> opt=<span class="num">1</span>; <span class="fn">setsockopt</span>(srv, SOL_SOCKET, SO_REUSEADDR, &opt, <span class="kw">sizeof</span>(opt));
+    <span class="kw">struct</span> sockaddr_in a{}; a.sin_family=AF_INET;
+    a.sin_port=<span class="fn">htons</span>(<span class="num">8080</span>); a.sin_addr.s_addr=INADDR_ANY;
+    <span class="fn">bind</span>(srv,(<span class="kw">struct</span> sockaddr*)&a,<span class="kw">sizeof</span>(a)); <span class="fn">listen</span>(srv,<span class="num">128</span>);
+    std::cout << <span class="str">"http://localhost:8080\n"</span>;
+
+    <span class="kw">while</span> (<span class="kw">true</span>) {
+        <span class="tp2">int</span> cli = <span class="fn">accept</span>(srv, <span class="kw">nullptr</span>, <span class="kw">nullptr</span>);
+        <span class="kw">if</span> (cli < <span class="num">0</span>) <span class="kw">continue</span>;
+        <span class="tp2">char</span> buf[<span class="num">8192</span>]; std::string raw;
+        <span class="kw">while</span> (<span class="kw">true</span>) {
+            <span class="tp2">ssize_t</span> n = <span class="fn">recv</span>(cli, buf, <span class="kw">sizeof</span>(buf), <span class="num">0</span>);
+            <span class="kw">if</span> (n <= <span class="num">0</span>) <span class="kw">break</span>;
+            raw.append(buf, n);
+            <span class="kw">if</span> (raw.find(<span class="str">"\r\n\r\n"</span>) != std::string::npos) <span class="kw">break</span>;
+        }
+        Request req = <span class="fn">parse</span>(raw);
+        std::cout << req.method << <span class="str">" "</span> << req.path << std::endl;
+        std::string resp = <span class="fn">route</span>(req);
+        <span class="fn">send</span>(cli, resp.data(), resp.size(), MSG_NOSIGNAL);
+        <span class="fn">close</span>(cli);
+    }
+    <span class="fn">close</span>(srv);
+}
+<span class="cm">// g++ -O2 -o httpd httpd.cpp && ./httpd</span>
+<span class="cm">// curl -v http://localhost:8080/</span>
+<span class="cm">// ab -n 10000 -c 100 http://localhost:8080/</span></pre></div></div></div>`},
+
+{id:13,group:"Projets Complets",title:"Récapitulatif & Roadmap Expert",emoji:"🎯",desc:"Résumé du cours, checklist des compétences, ressources incontournables et roadmap vers l'expertise kernel.",tags:["tb","tf","tk"],tl:["Résumé","Checklist","Roadmap"],content:`
+<div class="sec"><div class="sec-title">🗺️ Ce que tu as appris</div>
+<div class="cg">
+<div class="card"><div class="card-icon">🌐</div><div class="card-title">Réseau & OSI</div><div class="card-desc">Modèle OSI, pile TCP/IP Linux, encapsulation, IP/MAC/NAT/DNS.</div></div>
+<div class="card"><div class="card-icon">📍</div><div class="card-title">Adressage</div><div class="card-desc">IPv4, ports, sockaddr, endianness, htons/ntohl, inet_pton.</div></div>
+<div class="card"><div class="card-icon">🔌</div><div class="card-title">Sockets</div><div class="card-desc">File descriptors, kernel buffers, struct sock, VFS, sk_buff.</div></div>
+<div class="card"><div class="card-icon">⚡</div><div class="card-title">Syscalls</div><div class="card-desc">socket, bind, listen, accept, connect, send, recv, shutdown.</div></div>
+<div class="card"><div class="card-icon">🤝</div><div class="card-title">TCP Profond</div><div class="card-desc">3-way handshake, états, TIME_WAIT, retransmission, CUBIC/BBR.</div></div>
+<div class="card"><div class="card-icon">⚡</div><div class="card-title">UDP</div><div class="card-desc">Datagrammes, recvfrom/sendto, cas d'usage VoIP/jeux/DNS.</div></div>
+<div class="card"><div class="card-icon">📡</div><div class="card-title">epoll</div><div class="card-desc">select/poll/epoll, O(1), edge vs level triggered, event loop.</div></div>
+<div class="card"><div class="card-icon">🏗️</div><div class="card-title">Architecture</div><div class="card-desc">Reactor pattern, chat multi-client, HTTP server, thread pool.</div></div>
+<div class="card"><div class="card-icon">⚛️</div><div class="card-title">Kernel</div><div class="card-desc">sk_buff, softirq, DMA, NIC driver, TX/RX path, zero-copy.</div></div>
+<div class="card"><div class="card-icon">🔬</div><div class="card-title">Debug</div><div class="card-desc">tcpdump, strace, ss — analyser connexions et paquets.</div></div>
+</div></div>
+
+<div class="sec"><div class="sec-title">✅ Checklist Compétences</div>
+<div class="tw2"><table><thead><tr><th>Compétence</th><th>Niveau</th><th>Pour aller plus loin</th></tr></thead><tbody>
+<tr><td>Serveur TCP bloquant</td><td class="g">✓ Maîtrisé</td><td>Ajouter TLS avec OpenSSL</td></tr>
+<tr><td>Serveur epoll non-bloquant</td><td class="g">✓ Maîtrisé</td><td>io_uring (Linux 5.1+)</td></tr>
+<tr><td>Chat multi-client</td><td class="g">✓ Maîtrisé</td><td>Rooms, auth, chiffrement</td></tr>
+<tr><td>Mini HTTP server</td><td class="g">✓ Maîtrisé</td><td>HTTP/2, WebSockets</td></tr>
+<tr><td>Kernel networking internals</td><td class="bl">→ Intermédiaire</td><td>Lire linux/net/ipv4/tcp.c</td></tr>
+<tr><td>Zero-copy / sendfile</td><td class="bl">→ Intermédiaire</td><td>io_uring, splice()</td></tr>
+<tr><td>TLS/SSL programmation</td><td>À apprendre</td><td>OpenSSL, BoringSSL</td></tr>
+<tr><td>io_uring (async pur)</td><td>À apprendre</td><td>liburing, submission queue</td></tr>
+<tr><td>eBPF / XDP networking</td><td>Expert</td><td>Cilium, kernel bypass</td></tr>
+<tr><td>DPDK (userspace networking)</td><td>Expert</td><td>Millions de paquets/sec</td></tr>
+</tbody></table></div></div>
+
+<div class="sec"><div class="sec-title">🚀 Roadmap — Du Débutant à l'Expert Kernel</div>
+<div class="aw"><div class="ahdr">🗺️ <span>Roadmap complète</span></div><div class="ab2"><pre>
+<span class="ah2">NIVEAU 1 — DÉBUTANT (ce cours)</span>
+  ✓ socket(), bind(), listen(), accept(), connect(), send(), recv()
+  ✓ Serveur TCP bloquant + client TCP
+  ✓ htons(), sockaddr_in, endianness
+  ✓ TCP 3-way handshake, états, TIME_WAIT
+
+<span class="ah2">NIVEAU 2 — INTERMÉDIAIRE</span>
+  → epoll() serveur multi-client
+  → Protocole avec framing (longueur préfixée)
+  → Gestion propre EAGAIN, EINTR, SIGPIPE
+  → TCP_NODELAY, SO_KEEPALIVE, SO_REUSEADDR
+  → <span class="ap">Projet ft_irc (42 School)</span> ← excellent à ce niveau
+
+<span class="ah2">NIVEAU 3 — AVANCÉ</span>
+  → OpenSSL/TLS sur tes sockets (HTTPS)
+  → HTTP/1.1 parser complet (RFC 7230)
+  → WebSockets (RFC 6455, upgrade HTTP)
+  → Timer wheel pour connexions timeout
+  → sendfile() + TCP_CORK pour perf
+
+<span class="ah2">NIVEAU 4 — EXPERT</span>
+  → io_uring (Linux 5.1+) avec liburing
+  → eBPF / XDP pour filtrage/forwarding kernel
+  → Lire linux/net/ipv4/tcp.c et sock.c
+  → DPDK pour &gt;10M paquets/sec
+  → Écrire un module netfilter custom
+
+<span class="ah2">RESSOURCES INCONTOURNABLES</span>
+  Livres  : "Unix Network Programming" — W. Stevens (la Bible)
+            "The Linux Programming Interface" — Kerrisk
+            "Linux Kernel Networking" — Rosen
+  Code    : github.com/torvalds/linux/tree/master/net
+  Papers  : "The C10K Problem" — Dan Kegel (1999)
+  Man     : man 7 tcp | man 7 socket | man 7 ip
+  Tools   : Wireshark, bpftrace, perf, ltrace</pre></div></div>
+<div class="cal ct"><div class="cal-icon">🎓</div><div class="cal-b"><div class="cal-t">Conseil Final</div><div class="cal-x">La meilleure façon d'apprendre : <strong>coder des projets réels</strong>. <code>ft_irc</code> est excellent — il force à maîtriser epoll, parsing de protocoles, gestion d'état multi-client. Chaque bug réseau que tu corriges t'apprend plus qu'une heure de lecture. Utilise <code>strace</code> et <code>tcpdump</code> constamment. Lis les man pages : <code>man 7 tcp</code> est une mine d'or.</div></div></div></div>`},
+];
+
+// ═══════════════ STATE ═══════════════
+let cur=0;
+const vis=new Set([0]);
+
+// ═══════════════ QUIZ ANSWERS ═══════════════
+const QA={
+  0:"Les sockets travaillent en couche 4 (Transport). TCP/UDP sont les protocoles de cette couche. Les couches IP (3) et Ethernet (2) sont gérées automatiquement par le kernel.",
+  1:"Sur x86 (little-endian), les octets de 0x1F90 sont stockés [90][1F]. Sans htons(), le réseau lit 0x901F = 36895. htons() swap les octets pour le network byte order (big-endian). Toujours utiliser htons() pour les ports.",
+  3:"Quand l'accept queue est pleine, le kernel ignore silencieusement les nouveaux SYN. Le client attend un timeout (retransmission SYN avec backoff exponentiel) et réessaie — la connexion peut réussir si la queue se libère.",
+  8:"En mode Edge-Triggered, epoll notifie seulement lors d'un changement d'état (nouveau front). Si tu lis partiellement, pas de changement → pas de nouvelle notification. Tu dois toujours boucler jusqu'à EAGAIN."
+};
+
+// ═══════════════ NAV RENDER ═══════════════
+function rnav(){
+  const nav=document.getElementById('nav');
+  const grps={};
+  C.forEach(ch=>{if(!grps[ch.group])grps[ch.group]=[];grps[ch.group].push(ch);});
+  nav.innerHTML='';
+  Object.entries(grps).forEach(([g,chs])=>{
+    const sec=document.createElement('div');
+    sec.innerHTML=`<div class="ng-label">${g}</div>`;
+    chs.forEach(ch=>{
+      const d=document.createElement('div');
+      d.className=`ni${ch.id===cur?' active':''}${vis.has(ch.id)?' done':''}`;
+      d.innerHTML=`<span class="ni-num">${String(ch.id+1).padStart(2,'0')}</span><span class="ni-title">${ch.emoji} ${ch.title}</span><span class="ni-dot"></span>`;
+      d.onclick=()=>go(ch.id);
+      sec.appendChild(d);
+    });
+    nav.appendChild(sec);
+  });
+}
+
+// ═══════════════ CHAPTER RENDER ═══════════════
+function rch(id){
+  const ch=C[id];
+  const tgs=ch.tl.map((l,i)=>`<span class="tag ${ch.tags[i]}">${l}</span>`).join('');
+  const pb=id>0?`<button class="nb" onclick="go(${id-1})">← ${C[id-1].title}</button>`:`<div></div>`;
+  const nb2=id<C.length-1?`<button class="nb pri" onclick="go(${id+1})">${C[id+1].title} →</button>`:`<div></div>`;
+  const el=document.getElementById('content');
+  el.innerHTML=`<div class="ce">
+    <div class="ch-eyebrow">${ch.group} — Chapitre ${id+1} / ${C.length}</div>
+    <h1 class="cht">${ch.emoji} ${ch.title}</h1>
+    <div class="ch-desc">${ch.desc}</div>
+    <div class="tags">${tgs}</div>
+    ${ch.content}
+    <div class="nf">${pb}<div class="cn">${id+1} / ${C.length}</div>${nb2}</div>
+  </div>`;
+  document.getElementById('main').scrollTop=0;
+}
+
+// ═══════════════ NAVIGATION ═══════════════
+function go(id){
+  cur=id; vis.add(id);
+  const pct=Math.round(vis.size/C.length*100);
+  document.getElementById('pb').style.width=pct+'%';
+  document.getElementById('pp').textContent=pct+'%';
+  rnav(); rch(id);
+}
+
+// ═══════════════ QUIZ ═══════════════
+function quiz(btn,ok){
+  const opts=btn.parentElement.querySelectorAll('.qo');
+  opts.forEach(o=>{o.disabled=true;o.style.pointerEvents='none';});
+  btn.classList.add(ok?'ok':'ko');
+  if(!ok) opts.forEach(o=>{if(o.getAttribute('onclick').includes(',true)'))o.classList.add('ok');});
+  const qfid='qf'+cur;
+  const fb=document.getElementById(qfid);
+  if(fb){
+    fb.className='qf show '+(ok?'ok':'ko');
+    fb.textContent=(ok?'✓ Correct ! ':'✗ Incorrect. ')+(QA[cur]||'Consulte le chapitre pour l\'explication détaillée.');
+  }
+}
+
+// ═══════════════ COPY CODE ═══════════════
+function cc(btn){
+  const pre=btn.closest('.cw').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(()=>{
+    btn.textContent='Copié !';
+    setTimeout(()=>btn.textContent='Copier',2000);
+  });
+}
+
+// ═══════════════ INIT ═══════════════
+go(0);
+</script></body></html>
